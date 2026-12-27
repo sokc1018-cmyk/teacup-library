@@ -276,56 +276,26 @@ const h=new Date().getHours();$('hello').textContent=(h<5?'Still up? Welcome in.
 render();
 </script>
 </body>
-<!-- Mobile reading-app layout -->
+<!-- Compact mobile cards -->
 <style>
-#sbtn{display:none}
 @media(max-width:640px){
-header,main{padding-left:18px;padding-right:18px}
-header{gap:8px;padding-top:10px}
-.brand{flex:1;width:auto;min-width:0;margin:0;font-size:1.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sbtn,#fav{display:grid;place-items:center;width:44px;height:44px;padding:0}
-#sbtn svg{width:20px;height:20px}
-#fav{font-size:0}
-#fav::before{content:"♡";font-size:22px}
-#fav[aria-pressed=true]::before{content:"♥"}
-#q{display:none}
-header.searching #q{display:block;flex:1 1 100%;order:5}
-main{display:flex;flex-direction:column;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-.hero{display:contents}
-#genres{order:1;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin:0 -18px;padding:12px 18px}
-#genres::-webkit-scrollbar{display:none}
-#genres button{flex:none}
-#resume:not([hidden]){order:2;display:block;width:100%;margin:0 0 14px;padding:6px 14px;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#resume progress{height:3px}
-#grid{order:3;gap:26px 16px;padding-bottom:32px}
-#empty{order:4}
-.hero h1,.hero p{order:5}
-.hero h1{font-size:1.5rem;margin:8px 0;padding-top:24px;border-top:1px solid var(--line)}
-.hero p{font-size:.95rem}
-.cover,article:hover .cover{border-radius:14px;transform:none}
-article{gap:6px}
-article h3{font-size:1.05rem}
-.tag{font-size:.78rem}
-article p{flex:none;font-size:.85rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.read{margin-top:auto}
-.music{bottom:calc(6px + env(safe-area-inset-bottom,0px));padding:1px 6px;gap:4px}
-.music button,.music select{border:0;background:transparent}
-.music select{font-size:.9rem}
+.hero h1{order:0;font-size:1.15rem;margin:8px 0 0;padding:0;border:0}
+#genres{padding-top:8px;padding-bottom:10px}
+#resume:not([hidden]){margin-bottom:10px}
+#grid{gap:14px 12px}
+article{position:relative;gap:3px;align-self:start;border-radius:12px}
+.cover{aspect-ratio:200/215;border-radius:12px;margin-bottom:4px}
+.cover svg{height:auto}
+.cover svg>g[text-anchor]{display:none}
+article h3{font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+article p{display:none}
+article progress{height:3px}
+/* The invisible Read button covers the card, so a tap anywhere opens it */
+.read{position:absolute;inset:0;z-index:1;opacity:0;margin:0}
+.heart{z-index:2}
+article:has(.read:focus-visible){outline:2px solid var(--sage);outline-offset:3px}
 }
-@media(max-width:359px){.brand{font-size:1.02rem}}
 </style>
-<script>
-const sbtn=document.createElement('button');
-sbtn.id='sbtn';
-sbtn.setAttribute('aria-label','Search');
-sbtn.setAttribute('aria-expanded','false');
-sbtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>';
-$('fav').before(sbtn);
-$('fav').setAttribute('aria-label','Favorites');
-sbtn.onclick=()=>{
- const open=document.querySelector('header').classList.toggle('searching');
- sbtn.setAttribute('aria-expanded',open);
- if(open)$('q').focus();else{$('q').value='';render()}
-};
 </script>
 </html>
