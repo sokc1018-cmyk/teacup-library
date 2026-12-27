@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Teacup Library</title>
+<meta name="claude:search" content="A cozy web novel library with twenty short original stories. Browse cloth-bound covers, search, save favorites, read in paper or dark mode, and play soft ambient sound.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f7f2e7;--card:#fffcf4;--ink:#353c45;--soft:#646b73;--sage:#57705c;--rose:#e8c4bd;--line:#e4dccb;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#22252a;--card:#2b2f35;--ink:#e9e3d6;--soft:#b3b0a8;--sage:#a9c2a9;--rose:#7d5955;--line:#3d424a;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif}
+h1,h2,h3,.serif{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select,input[type=search]{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px}
+button{cursor:pointer}
+button:hover{border-color:var(--sage)}
+button[aria-pressed=true]{background:var(--rose)}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+header,main{max-width:1120px;margin:auto;padding-left:20px;padding-right:20px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:14px}
+.brand{font-size:1.4rem;margin-right:auto}
+.music{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:28px;padding:4px}
+.music input{width:70px;accent-color:var(--sage)}
+.hero{padding:48px 0 30px;max-width:640px}
+h1{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:12px}
+.hero p{color:var(--soft);margin:6px 0}
+#resume{margin-top:14px;text-align:left;border-radius:14px}
+progress{display:block;width:100%;height:5px;accent-color:var(--sage)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:28px 20px;padding-bottom:60px}
+article{display:flex;flex-direction:column;gap:8px}
+.cover{position:relative;aspect-ratio:2/3;border-radius:4px 14px 14px 4px;overflow:hidden;box-shadow:0 8px 18px -10px #3a2f2588;transition:transform .2s}
+article:hover .cover{transform:translateY(-4px)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#genres{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.cover svg{width:100%;height:100%;display:block}
+.heart{position:absolute;top:8px;right:8px;padding:3px 10px;color:var(--ink)}
+article h3{font-size:1.25rem}
+article p{margin:0;color:var(--soft);font-size:.93rem;flex:1}
+.tag{font-size:.85rem;color:var(--sage)}
+.read{background:var(--sage);color:var(--bg);border-color:var(--sage);font-weight:700}
+dialog{width:min(720px,100%);height:min(88vh,100%);padding:0;border:0;border-radius:18px;background:#f6ecd7;color:#3a3833;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog.night{background:#202328;color:#d9d4c8}
+dialog::backdrop{background:#1d2024aa}
+.bar{display:flex;gap:6px;justify-content:flex-end;padding:10px;border-bottom:1px solid #8884}
+.bar button,#page button{background:none;border-color:#8886}
+#page{overflow:auto;padding:28px clamp(20px,7vw,80px) 60px;font:var(--size,19px)/1.75 Newsreader,Georgia,serif}
+#page h2{font-size:1.6em}
+#page small{display:block;margin:6px 0 24px;opacity:.8}
+/* Mobile layout */
+@media(max-width:640px){
+header,main{padding-left:16px;padding-right:16px}
+.brand{width:100%}
+#q{flex:1;min-width:0}
+button,select,input[type=search]{min-height:44px}
+.music{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 16px);flex-wrap:nowrap;background:var(--card);box-shadow:0 6px 20px -8px #0006}
+#play{min-width:44px}
+.music select{min-width:0;padding:6px 10px}
+.music input{width:64px;min-width:0;height:44px}
+.hero{padding:28px 0 22px}
+h1{font-size:2rem}
+.hero p{font-size:1.05rem}
+#resume{width:100%}
+#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px;padding-bottom:100px}
+article h3{font-size:1.1rem}
+article p{font-size:.9rem}
+.heart{min-width:44px;top:6px;right:6px}
+.read{width:100%}
+#reader{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0;padding-top:env(safe-area-inset-top,0px)}
+#prog{order:1;flex:none}
+#page{order:2;flex:1;min-height:0;padding:24px 22px 40px}
+.bar{order:3;border-bottom:0;border-top:1px solid #8884;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar button{flex:1;padding:6px}
+}
+@media(max-width:359px){
+#grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand serif">🍵 The Teacup Library</div>
+<input type="search" id="q" placeholder="Search title, author, genre" aria-label="Search stories">
+<button id="fav" aria-pressed="false">♡ Favorites</button>
+<div class="music" role="group" aria-label="Ambient music">
+<button id="play" aria-label="Play music">▶</button>
+<select id="track" aria-label="Track"><option>Rain on Leaves</option><option>Soft Piano</option><option>Warm Lo-Fi</option></select>
+<input id="vol" type="range" min="0" max="1" step=".05" value=".5" aria-label="Volume">
+</div>
+</header>
+<main>
+<section class="hero">
+<h1 id="hello">Welcome in.</h1>
+<p>Put the kettle on and pick something gentle. There’s nowhere you need to be for a few pages.</p>
+<p><b>20 stories</b>, all free to read. <span id="stats"></span></p>
+<button id="resume" hidden></button>
+</section>
+<nav id="genres" aria-label="Genres"><button data-cat="All" aria-pressed="true">All</button><button data-cat="Cozy" aria-pressed="false">Cozy</button><button data-cat="Romance" aria-pressed="false">Romance</button><button data-cat="Slice of life" aria-pressed="false">Slice of life</button><button data-cat="Adventure" aria-pressed="false">Isekai/Adventure</button></nav>
+<div id="grid"></div>
+<p id="empty" hidden>No stories match. Clear the search, choose All, or turn off Favorites.</p>
+</main>
+<dialog id="reader" aria-label="Story reader">
+<div class="bar"><button id="minus" aria-label="Smaller text">A−</button><button id="plus" aria-label="Larger text">A+</button><button id="mode">Dark mode</button><button id="close">Close</button></div>
+<progress id="prog" max="100" value="0" aria-label="Reading progress"></progress>
+<div id="page" tabindex="0"></div>
+</dialog>
+<script>
+// title, author, genre, colour, motif, synopsis, chapter (paragraphs split by |)
+const B=[
+["The Lantern Baker","Mira Holloway","Cozy fantasy","#7d8f74","☾","A night baker makes bread that helps people remember where they left things.",
+"Ottilie lit the ovens at midnight, as her grandmother had, and set a single lantern in the window. The town knew what it meant. Anyone who had lost something could come and buy a small round loaf, still warm.|Tonight it was Mr. Abernathy, in his slippers. “My wife’s thimble,” he said. “I know it’s only a thimble.” Ottilie wrapped a honey roll and would not let him call it only anything.|He ate it on the step, chewing slowly. Halfway through he laughed. “The blue teapot,” he said. “She hid it there so I couldn’t tease her for losing it.”|When he had gone, Ottilie kneaded the next batch and wondered, not for the first time, why the bread never worked on her."],
+["Letters to the Lighthouse","Theo Marrin","Gentle romance","#6c86a0","✉","A keeper starts receiving letters addressed to someone who left years ago.",
+"The first letter arrived with the Tuesday boat, addressed to The Keeper. Jonah had held the post for six weeks. The letter plainly expected someone who had held it much longer.|“You never told me,” it began, “whether the sea pinks came back.” It was signed with an R and a small drawing of a kettle.|Jonah meant to return it. Instead he walked out to the rocks in his coat, and there they were, pink and stubborn in every crack.|He wrote one line beneath his apology for opening the letter. They came back. Then he carried it down to the jetty before he could think better of it."],
+["Moss & Marmalade","June Ashby","Slice of life","#a9785f","❀","Two neighbors share one garden wall and a long, polite feud over oranges.",
+"Mrs. Pell’s orange tree leaned over the wall, and Hattie Quince considered anything on her side to be a gift. Mrs. Pell considered it theft. This had gone on for eleven summers.|On the first cold morning of the twelfth, a jar appeared on the wall. It was marmalade, unlabeled, and very good.|Hattie ate it on toast, standing up, suspicious. Then she washed the jar and filled it with the only thing she had too much of, which was mint.|By spring there were nine jars going back and forth, and neither woman had said a word about it."],
+["The Cartographer’s Cat","Elias Vane","Adventure","#8c6d8a","✦","A cat walks across a wet map, and the new roads turn out to be real.",
+"Bramble stepped in the green ink at a quarter past four and strolled directly over the northern province. Sabine shouted. Bramble sat down on the mountains.|In the morning a carter knocked to ask about the new road. It had five toes to every bend, he said, and it cut two days off the journey to Elsmere.|Sabine studied the map, then the cat. She uncapped the blue ink, which had always been for rivers.|“The village at Dry Hollow,” she said softly, and set the saucer on the floor."],
+["Umbrella Repair, Third Floor","Noor Kapadia","Magical realism","#56777a","☂","A tiny shop mends umbrellas and whatever weather got caught in them.",
+"Each umbrella kept a little of the worst rain it had seen. Devi could hear it when she opened the ribs: a hiss, a patter, once a whole roll of thunder.|The boy who came on Friday had a child’s yellow umbrella with one bent spoke. “It was my sister’s,” he said. “She’s grown. I want to give it back to her.”|Inside was a drizzle from a bus stop, and two voices counting puddles. Devi straightened the spoke very carefully, so none of it would spill.|She charged him for the thread and nothing else."],
+["Tea for the Retired Dragon","Perrin Lowe","Cozy fantasy","#a55f5a","♨","An old dragon opens a teahouse and struggles with the small cups.",
+"Ignatius had given up hoarding gold and taken up teacups, which were harder to sleep on. He owned forty. By opening day he owned thirty-one.|His first customer was a knight, also retired, with a bad knee. They looked at each other for a long moment.|“Do you do a chamomile?” asked the knight. Ignatius said that he did, and warmed the pot with one careful breath.|They didn’t discuss the old days until the third cup, and then only to agree that everyone had been very tired."],
+["The Quiet Orchestra","Sana Ilves","Drama","#77718f","♪","A music teacher assembles players who only perform when no one is listening.",
+"The cellist would play only with the door shut. The flautist needed the lights off. Mr. Ruud, on triangle, preferred to face the wall.|Agnes had agreed to lead them on Wednesdays, mostly because the church hall had a good radiator.|In February the radiator broke, and they moved to her kitchen, knee to knee. Nobody could face away from anybody.|The cellist looked at the floor, drew a breath, and began anyway."],
+["Starlight Allotments","Bram Okafor","Science fiction","#4f6488","✧","On a slow colony ship, one gardener tends the last patch of real soil.",
+"Plot nine measured three meters by two. It held the only soil aboard that had come from Earth, and Ife turned it with a serving spoon.|The ship would arrive in sixty years. She would not. She planted pear seeds anyway and labeled them in large letters.|A child from deck four came to watch. “What’s a pear?” he asked.|Ife thought about it for a long time, then handed him the spoon. “Something worth waiting for. Gently, now.”"],
+["The Borrowed Winter","Clara Winslet","Folktale","#8796a0","❄","A girl borrows snow from the mountain and must return every flake.",
+"The village had not seen snow in three years, and Grandfather wanted to see it once more. So Lise climbed up and asked.|The mountain lent her one basketful. “By the thaw,” it said, “and I will count.”|It snowed all night on a single cottage. Grandfather stood in the yard in his nightshirt with his mouth open to the sky.|In March Lise carried the meltwater uphill in every pot they owned. She was one cup short, and the cup was in Grandfather’s eyes."],
+["Page Forty-Two","Ren Takeda","Mystery","#9a8450","❦","A librarian finds a pressed violet on the same page of every returned book.",
+"The first violet was charming. The seventh was a pattern. All of them lay at page forty-two, pressed flat and still faintly purple.|Hugo checked the lending cards. Seven books, seven different borrowers, and one volunteer who shelved the returns on Mondays.|He did not ask her. He looked up page forty-two in her own favorite novel, long overdue from nobody, and found a line about wanting to be noticed.|On Monday there was a violet waiting on his desk. This one was fresh."]];
+// NEW STORIES. To use your own art, set coverImage, e.g. coverImage:'covers/sakura.jpg'
+// In chapters, | starts a new paragraph.
+const NEW=[
+{title:"Sakura on the Last Platform",author:"Hana Mori",genre:"Romance",cats:["Romance"],coverImage:"",synopsis:"Two students share one bench, one spring, and the train that will part them.",chapters:[
+"Yui caught the 5:40 because nobody else did. The platform was hers until April, when a boy with a cello case sat at the other end of the bench and petals began collecting on his shoulders.|“You’ve got spring on you,” she said, before she could stop herself. He looked, laughed, and left every petal where it was.",
+"His name was Ren. By May they had a system: she brought two cans of warm tea, he saved her the side out of the wind. They talked about everything except the letter in his pocket, from a music school far to the north.|“You already said yes,” she guessed. He nodded. “I didn’t know there’d be a bench.”",
+"On the last morning she wanted to say something enormous. Instead she handed him a can of tea.|He held it without opening it. “Summer,” he said. “Same bench. Will you be here?” The doors began to close. “I’m always here,” said Yui, and ran beside the window until the platform ended."]},
+{title:"The Night Train to Vega",author:"Sora Kinami",genre:"Isekai adventure",cats:["Adventure"],coverImage:"",synopsis:"A tired office worker boards a train that runs between the stars.",chapters:[
+"Daichi fell asleep on the last train and woke above the clouds. Outside, the rails were two threads of light.|The conductor, a small woman with a silver punch, asked for his ticket. All he had was a receipt for instant noodles. She punched it solemnly. “One way or return? You needn’t say yet.”",
+"At Lyra station an old man boarded with a birdcage full of fireflies. He was taking them to his wife.|“What’s waiting for you?” he asked. Daichi thought of unread messages, then of his mother’s, the oldest one. Eat properly, it said. He read it four times.",
+"Vega was blue and very quiet. You could stay, the conductor told him, and never be tired again.|Daichi stood at the open door a long while. “Return, please,” he said. He woke at the end of the line, phone in hand, already calling home."]},
+{title:"Where the Islands Drift",author:"Kael Aster",genre:"Isekai adventure",cats:["Adventure"],coverImage:"",synopsis:"A mapmaking student lands in a sky where the islands never stay put.",chapters:[
+"Mio stepped off the library ladder and landed in tall grass. The edge of the world was twelve paces away. Below it, more islands turned slowly in the blue.|A girl with a kite on her back stared at her. “You fell upward,” said Piri. “That’s rare. Can you do anything useful?” “I draw maps.” Piri sat down abruptly.",
+"Nobody had mapped the Drift, because by supper it was wrong. Mio spent a month being wrong.|Then she noticed the bells. Each island rang a little as it moved. She stopped drawing places and began writing down songs. Piri hummed them back, and steered.",
+"A door home appeared on the autumn island, showing her desk and a cold cup of coffee.|“It’ll come round again,” Piri said, not looking at her. “About once a year.” Mio listened to the bells, closed the door gently, and wrote that down too."]},
+{title:"Lanterns in the Rain",author:"Aoi Tachibana",genre:"Romance",cats:["Romance","Cozy"],coverImage:"",synopsis:"A lantern painter and a delivery rider keep meeting under one awning.",chapters:[
+"Kiri painted festival lanterns, and rain was her enemy. Sho delivered dumplings, and rain was his whole job.|When the storm broke they reached the same awning together. He sheltered the lanterns first and the dumplings second. She noticed.",
+"It rained nine times that month. He began taking routes past her street, which made no sense on any map.|“Your goldfish look worried,” he said, studying a lantern. “They’re waiting for someone,” said Kiri, and then both of them became very interested in the gutter.",
+"On festival night the sky stayed perfectly clear. Sho arrived anyway, soaked. He had ridden through the only fountain in town.|“I needed an excuse,” he said. Kiri gave him the last lantern. Two goldfish, side by side, not worried at all."]},
+{title:"The Portal Behind the Laundromat",author:"Ezra Quill",genre:"Isekai slice of life",cats:["Adventure","Slice of life","Cozy"],coverImage:"",synopsis:"Behind dryer seven is a kingdom that badly needs clean socks.",chapters:[
+"Dryer seven hummed green at 2 a.m. Nadia reached in for a sock and a small armored hand passed it to her.|“Forgive me,” said the hand’s owner, a knight the height of a teapot. “Our winter is long, and your socks make excellent tents.”",
+"She began bringing the odd ones every Tuesday. In return came news: a wedding held inside a striped wool, a baby born in a heel.|Nadia, who had not spoken to a neighbor in a year, found she was saving things to tell them.",
+"When the laundromat posted a closing notice, she knocked on doors to get it saved. Twelve strangers signed, then forty.|They celebrated there with folding chairs and soup. Dryer seven glowed politely. A very small cheer came from inside."]},
+{title:"Summer at Grandma’s Konbini",author:"Rio Sato",genre:"Slice of life",cats:["Slice of life","Cozy"],coverImage:"",synopsis:"One hot summer behind the counter of a little seaside shop.",chapters:[
+"Haru was sent to the coast to help, which he understood to mean he was in the way at home.|His grandmother gave him an apron that reached his shins. “First rule,” she said. “Know who needs to talk and who needs to pay and go.”",
+"Mr. Ono bought one rice ball at noon daily and stayed an hour. In August he didn’t come.|Haru watched the clock until ten past, then wrapped a rice ball and ran. Mr. Ono had a summer cold and was extremely pleased to be worried about.",
+"On the last night they ate ice pops on the step while the sea turned dark.|“You learned the first rule,” she said. “Which one are you?” he asked. She thought about it. “Tonight? The kind that needs to talk.” So he stayed."]},
+{title:"The Healer’s Second Life",author:"Lin Verity",genre:"Isekai adventure",cats:["Adventure","Slice of life"],coverImage:"",synopsis:"A worn-out nurse is reborn with healing magic, and learns to rest.",chapters:[
+"Emi had worked a double shift, shut her eyes, and opened them in a meadow with light pouring from her palms.|The village cried that a saint had come. Emi asked where they washed their hands.",
+"She healed from dawn until the lamps burned out, as she always had. The magic drew on her, and she didn’t mention it.|The baker’s daughter, Tilde, did. “Who looks after you?” she asked, holding out bread. Emi could not answer, and ate it crying.",
+"Now the clinic closes on Sundays. Emi teaches six people what needs no magic at all: clean cloth, broth, sitting beside someone.|She naps under the pear tree. Nobody wakes her unless it matters, and they can tell when it does."]},
+{title:"Fireworks for a Ghost",author:"Yuna Hoshi",genre:"Romance",cats:["Romance"],coverImage:"",synopsis:"A boy promises a shy spirit one last summer festival.",chapters:[
+"The girl on the shrine steps had no shadow. Kenta noticed only after offering her half his shaved ice.|“I missed the fireworks,” said Sumi, “sixty years ago. I seem to have been waiting since.”",
+"He took her through every stall. She couldn’t hold the goldfish scoop, so he lost for both of them.|“Aren’t you afraid?” she asked. “Of you?” “Of liking someone who’s leaving.” He thought about it honestly. “Yes,” he said, and kept walking beside her.",
+"The first rocket opened gold over the river. Sumi’s face lit, then the light began to pass through it.|“Thank you for waiting with me,” she said. He watched the whole show, to the very last spark, so he could tell it properly next summer."]},
+{title:"The Familiar’s Café",author:"Momo Wren",genre:"Isekai slice of life",cats:["Adventure","Cozy"],coverImage:"",synopsis:"Summoned as a witch’s familiar, a barista opens a café instead.",chapters:[
+"Theo was summoned mid-shift, still holding a milk jug. The witch Agatha consulted her book. “I asked for a wolf.”|“I can do oat milk,” said Theo. She considered this for longer than he expected.",
+"Her tower was cold and nobody visited. People feared her. Theo roasted something bean-like and opened the door.|The first customer was the miller, trembling. He left with a warm cup and a remedy for his knee, and came back with his wife.",
+"By midwinter Agatha found the sending-home spell. She set it on the counter and polished a clean cup.|“Not today,” said Theo. “Tomorrow?” “Ask me tomorrow.” She has asked every morning for three years, smiling a little more each time."]},
+{title:"Letters Across Two Moons",author:"Ilse Noren",genre:"Romance fantasy",cats:["Romance","Adventure"],coverImage:"",synopsis:"A notebook carries messages between our world and one with two moons.",chapters:[
+"Ada wrote a grocery list. By morning someone had added, in violet ink, “What is a lemon?”|She described it over two pages. The reply came that night: “We have nothing like that. I am so jealous. I am Cael.”",
+"He sent a pressed silver leaf. She sent a sketch of her one moon, and he wrote that it looked lonely.|“It was,” she answered, then nearly tore out the page. She left it. Beneath it, by dawn: “Ours too. Both of them.”",
+"The notebook had one page left. They argued about wasting it, in tiny letters in the margins.|At last Cael wrote: “The eclipse opens a door on Friday, if someone knocks from each side.” Ada bought a lemon and waited."]}
+];
+NEW.forEach(n=>B.push([n.title,n.author,n.genre,'','',n.synopsis,n.chapters,n.coverImage]));
+const CATS=[['Cozy'],['Romance'],['Cozy','Slice of life'],['Adventure'],['Cozy'],['Cozy'],['Slice of life'],['Slice of life'],['Cozy'],['Cozy'],...NEW.map(n=>n.cats)];
+const $=id=>document.getElementById(id);
+let store={fav:[],prog:{},size:19,night:false,last:null,ch:{}};
+try{Object.assign(store,JSON.parse(localStorage.getItem('teacup'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('teacup',JSON.stringify(store))}catch(e){}};
+// One picture per story, in the same order as the list above.
+const ART=[
+// lantern and warm bread in a night window
+`<circle cx="160" cy="35" r="16" fill="#f6e7b0"/><rect x="35" y="45" width="130" height="150" rx="65" fill="#f3c66b"/><path d="M100 45V195M35 120H165" stroke="#5b4636" stroke-width="6"/><rect x="82" y="100" width="36" height="52" rx="8" fill="#fff3bd" stroke="#5b4636" stroke-width="5"/><path d="M90 100q10-20 20 0" fill="none" stroke="#5b4636" stroke-width="4"/><ellipse cx="62" cy="182" rx="30" ry="18" fill="#b97a43"/><ellipse cx="138" cy="184" rx="26" ry="16" fill="#c98a50"/><rect x="22" y="196" width="156" height="12" fill="#5b4636"/>`,
+// lighthouse, sea and a letter
+`<path d="M108 62L20 30V100Z" fill="#fff1ad" opacity=".6"/><path d="M92 170L102 70H128L138 170Z" fill="#fdf6e5"/><path d="M99 100H131L133 122H97Z" fill="#c4655c"/><rect x="100" y="52" width="30" height="20" fill="#f3c66b"/><path d="M96 52L115 34L134 52Z" fill="#c4655c"/><path d="M70 178q45-28 95 0Z" fill="#555a60"/><path d="M0 178q25-12 50 0t50 0t50 0t50 0V215H0Z" fill="#35597a"/><g transform="rotate(-10 48 140)"><rect x="24" y="124" width="48" height="32" fill="#fff"/><path d="M24 124l24 18 24-18" fill="none" stroke="#c4655c" stroke-width="2"/></g>`,
+// orange tree over a garden wall, with marmalade
+`<circle cx="70" cy="70" r="55" fill="#55764f"/><rect x="62" y="100" width="14" height="80" fill="#6d4c35"/><g fill="#f29a38"><circle cx="45" cy="55" r="11"/><circle cx="88" cy="48" r="11"/><circle cx="105" cy="92" r="11"/><circle cx="55" cy="98" r="11"/></g><rect y="150" width="200" height="65" fill="#c9a58a"/><path d="M0 172H200M0 194H200M50 150V172M120 172V194M70 194V215" stroke="#9c7660" stroke-width="3"/><rect x="130" y="116" width="36" height="34" rx="6" fill="#f2a63b"/><rect x="128" y="108" width="40" height="10" fill="#fdf6e5"/>`,
+// cat walking over a map
+`<g transform="rotate(-4 100 110)"><rect x="24" y="30" width="152" height="165" fill="#f1e2bc"/><path d="M40 60q50 30 30 70t60 55" fill="none" stroke="#5e93b5" stroke-width="5"/><path d="M110 75l18-28 18 28M135 80l14-20 16 20" fill="none" stroke="#7a604a" stroke-width="3"/></g><g fill="#4f8a5b"><circle cx="55" cy="175" r="6"/><circle cx="78" cy="160" r="6"/><circle cx="92" cy="180" r="6"/></g><ellipse cx="130" cy="145" rx="28" ry="36" fill="#3d3a3a"/><circle cx="130" cy="104" r="23" fill="#3d3a3a"/><path d="M110 95l2-28 17 16M150 95l-2-28-17 16" fill="#3d3a3a"/><path d="M152 170q35 0 22-40" fill="none" stroke="#3d3a3a" stroke-width="9" stroke-linecap="round"/><g fill="#f3d65b"><circle cx="121" cy="102" r="4"/><circle cx="139" cy="102" r="4"/></g>`,
+// yellow umbrella in the rain
+`<path d="M30 20l-8 22M70 35l-8 22M150 18l-8 22M180 60l-8 22M25 130l-8 22M165 150l-8 22M60 175l-8 22" stroke="#cfe6ee" stroke-width="3"/><path d="M35 110a65 65 0 01130 0q-16-14-32 0q-16-14-33 0q-17-14-33 0q-16-14-32 0Z" fill="#f2c84b"/><path d="M100 45V36M100 105V170q0 18-18 12" fill="none" stroke="#5b4636" stroke-width="5" stroke-linecap="round"/><ellipse cx="110" cy="200" rx="60" ry="8" fill="#8fb7c4"/>`,
+// little dragon beside a teapot and cup
+`<path d="M45 190q-25-65 25-80q-25-50 20-55q40 0 35 30l-30 12q35 30 20 93Z" fill="#8fae6b"/><path d="M75 62l-8-24 20 16M70 125q-45-35-50 10q25-12 45 15" fill="#d9b25f"/><circle cx="98" cy="72" r="4" fill="#222"/><path d="M128 152h42v14a21 21 0 01-42 0Z" fill="#fdf6e5"/><path d="M170 156q18 8-3 18" fill="none" stroke="#fdf6e5" stroke-width="5"/><path d="M140 142q-10-14 0-26t0-26M158 142q10-14 0-26" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><rect y="190" width="200" height="10" fill="#6d4c35"/>`,
+// cello and music notes
+`<rect x="95" y="25" width="10" height="75" fill="#4a3022"/><circle cx="100" cy="25" r="9" fill="#4a3022"/><g fill="#b5713f"><circle cx="100" cy="108" r="32"/><circle cx="100" cy="158" r="43"/></g><path d="M95 45V185M105 45V185M84 140q-10 18 0 34M116 140q10 18 0 34" fill="none" stroke="#f6e7c8" stroke-width="2"/><path d="M45 160L170 118" stroke="#eee" stroke-width="3"/><g fill="#fdf6e5" font-size="34"><text x="25" y="70">♪</text><text x="145" y="55">♫</text><text x="160" y="180">♪</text></g>`,
+// seedling in soil, seen against space
+`<g fill="#fff"><circle cx="25" cy="25" r="2"/><circle cx="170" cy="40" r="3"/><circle cx="150" cy="105" r="2"/><circle cx="35" cy="110" r="2"/><circle cx="90" cy="20" r="2"/></g><circle cx="55" cy="60" r="22" fill="#d99a7b"/><ellipse cx="55" cy="60" rx="40" ry="9" fill="none" stroke="#f1d6a8" stroke-width="3"/><path d="M100 165V108" stroke="#7fbf6a" stroke-width="6"/><path d="M100 125q-40 5-38-30q35-3 38 30M100 112q5-38 40-30q0 35-40 30" fill="#8fd078"/><rect x="45" y="162" width="110" height="14" fill="#5a3b2a"/><path d="M50 176h100l-12 34H62Z" fill="#b5654a"/>`,
+// snow falling on one cottage
+`<path d="M-10 170L70 50L150 170Z" fill="#65788a"/><path d="M45 88L70 50L95 88L80 80L70 92L58 80Z" fill="#fff"/><ellipse cx="135" cy="62" rx="42" ry="17" fill="#eef2f4"/><rect x="105" y="145" width="60" height="45" fill="#8a5a44"/><path d="M95 148L135 112L175 148Z" fill="#fff"/><rect x="125" y="160" width="20" height="18" fill="#f8d477"/><path d="M0 188q60-18 110 0t90 0V215H0Z" fill="#f4f7f8"/><g fill="#fff"><circle cx="110" cy="92" r="3"/><circle cx="135" cy="103" r="3"/><circle cx="163" cy="95" r="3"/><circle cx="30" cy="40" r="3"/></g>`,
+// open book with a pressed violet
+`<path d="M18 65q45-20 82 8q37-28 82-8V180q-45-18-82 8q-37-26-82-8Z" fill="#fdf6e5"/><path d="M100 73V188M32 92h52M32 112h52M32 132h52M32 152h40M116 92h52M116 152h52" stroke="#b9ad98" stroke-width="3"/><path d="M142 122q-8 18-20 28" fill="none" stroke="#5f7d4e" stroke-width="3"/><g fill="#8260a8"><circle cx="142" cy="106" r="10"/><circle cx="130" cy="117" r="10"/><circle cx="154" cy="117" r="10"/><circle cx="135" cy="131" r="10"/><circle cx="149" cy="131" r="10"/></g><circle cx="142" cy="120" r="5" fill="#f2c84b"/>`
+];
+const BG=['#2f3a55','#8fb4c9','#d8e4d0','#8c6d8a','#56777a','#a55f5a','#5d5878','#1f2745','#a9bccb','#7d6a45'];
+const STARS='<g fill="#fff"><circle cx="25" cy="30" r="2"/><circle cx="80" cy="18" r="1.5"/><circle cx="170" cy="45" r="2.5"/><circle cx="140" cy="20" r="1.5"/><circle cx="40" cy="90" r="2"/></g>';
+ART.push(
+`<path d="M0 0q90 20 130 80M50 15q10 40-5 65" fill="none" stroke="#6d4c4c" stroke-width="7"/><g fill="#f4b6c6"><circle cx="45" cy="80" r="20"/><circle cx="95" cy="40" r="24"/><circle cx="135" cy="80" r="22"/><circle cx="160" cy="130" r="5"/><circle cx="60" cy="140" r="5"/><circle cx="115" cy="160" r="5"/></g><rect y="180" width="200" height="35" fill="#8d8794"/><rect x="50" y="165" width="100" height="9" fill="#5b4636"/>`,
+STARS+`<circle cx="145" cy="75" r="14" fill="#cfe8ff"/><path d="M0 190L200 120" stroke="#f6e7b0" stroke-width="3"/><g transform="rotate(-19 100 140)"><rect x="35" y="118" width="135" height="36" rx="12" fill="#3e6f7c"/><path d="M48 130h14m12 0h14m12 0h14m12 0h14" stroke="#ffe59a" stroke-width="12"/></g>`,
+`<g fill="#7fae6e"><path d="M35 70h90q-20 15-45 45q-20-35-45-45"/><path d="M95 145h80q-25 15-40 40q-20-30-40-40"/></g><circle cx="80" cy="55" r="17" fill="#4f7d55"/><g fill="#fff" opacity=".8"><ellipse cx="160" cy="50" rx="30" ry="11"/><ellipse cx="35" cy="175" rx="35" ry="12"/></g><path d="M150 85l14 18-14 18-14-18Z" fill="#e2766b"/>`,
+`<path d="M20 20l-8 22M90 12l-8 22M185 30l-8 22M30 130l-8 22M180 150l-8 22" stroke="#cfe6ee" stroke-width="2"/><path d="M0 45q100 30 200 0" fill="none" stroke="#ddd"/><g fill="#f29a52"><ellipse cx="50" cy="95" rx="23" ry="32"/><ellipse cx="105" cy="115" rx="27" ry="37"/><ellipse cx="158" cy="92" rx="23" ry="32"/></g><g fill="#ffe59a" opacity=".8"><ellipse cx="50" cy="95" rx="10" ry="25"/><ellipse cx="105" cy="115" rx="12" ry="30"/><ellipse cx="158" cy="92" rx="10" ry="25"/></g>`,
+`<rect x="30" y="35" width="140" height="165" rx="12" fill="#dfe3e8"/><circle cx="100" cy="125" r="52" fill="#3c8d78"/><circle cx="100" cy="125" r="35" fill="#7fe0b8"/><circle cx="100" cy="125" r="17" fill="#eafff4"/><circle cx="55" cy="54" r="7" fill="#e2766b"/>`,
+`<circle cx="155" cy="45" r="24" fill="#ffd36b"/><rect y="140" width="200" height="75" fill="#4f8fa8"/><rect x="30" y="100" width="100" height="90" fill="#fdf6e5"/><path d="M22 105h116l-12-25H34Z" fill="#e2766b"/><rect x="45" y="125" width="35" height="35" fill="#f3c66b"/><rect x="92" y="125" width="25" height="65" fill="#6d4c35"/>`,
+`<circle cx="100" cy="90" r="58" fill="#fff5c4" opacity=".5"/><path d="M100 135C45 100 55 55 80 62q15 3 20 20q5-17 20-20c25-7 35 38-20 73Z" fill="#8fd0a0"/><path d="M40 160q30 45 60 20q30 25 60-20" fill="none" stroke="#e8b99a" stroke-width="16" stroke-linecap="round"/>`,
+STARS+`<g stroke="#ffd36b" stroke-width="4" stroke-dasharray="3 9" fill="none"><circle cx="70" cy="75" r="35"/><circle cx="70" cy="75" r="20"/></g><circle cx="150" cy="80" r="22" stroke="#f4a0b5" stroke-width="5" stroke-dasharray="4 8" fill="none"/><path d="M35 165h130M55 165v45M145 165v45M25 148q75 12 150 0" stroke="#c4554c" stroke-width="10"/>`,
+`<circle cx="145" cy="45" r="22" fill="#f6e7b0"/><path d="M75 120q25-90 40-100q0 55 30 100Z" fill="#332b44"/><ellipse cx="108" cy="120" rx="55" ry="9" fill="#332b44"/><path d="M55 150h70v20a35 30 0 01-70 0Z" fill="#fdf6e5"/><path d="M125 155q28 8-3 28" fill="none" stroke="#fdf6e5" stroke-width="7"/><path d="M75 142q-9-9 0-18M100 142q9-9 0-12" fill="none" stroke="#fff" stroke-width="3"/>`,
+STARS+`<circle cx="60" cy="60" r="28" fill="#f6e7b0"/><circle cx="140" cy="80" r="18" fill="#c9b6ee"/><path d="M30 150q35-15 70 8q35-23 70-8v45q-35-15-70 8q-35-23-70-8Z" fill="#fdf6e5"/><path d="M100 158v45M45 165h40M115 165h40M45 178h40" stroke="#8260a8" stroke-width="2"/>`
+);
+BG.push('#b9d3e8','#1c2347','#8ec5e8','#33465e','#4b4f66','#f2c9a0','#6f9a82','#1e2038','#5f4b7a','#2b2d5c');
+const svgCover=([t],i)=>`<svg viewBox="0 0 200 300" role="img" aria-label="Cover of ${t}"><rect width="200" height="300" fill="${BG[i]}"/>${ART[i]}<rect y="215" width="200" height="85" fill="#fdf6e5"/><g fill="#353c45" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="18">${t.match(/.{1,18}(\s|$)/g).map((l,n,a)=>`<text x="100" y="${264-(a.length-1)*11+n*22}">${l.trim()}</text>`).join('')}</g></svg>`;
+// A coverImage sits on top of the SVG, so a broken link falls back to the drawing.
+const cover=(b,i)=>svgCover(b,i)+(b[7]?`<img src="${b[7]}" alt="" onerror="this.remove()">`:'');
+let cat='All',ch=0;
+function render(){
+ const q=$('q').value.toLowerCase(),only=$('fav').getAttribute('aria-pressed')=='true';
+ const list=B.map((b,i)=>[b,i]).filter(([b,i])=>(!only||store.fav.includes(i))&&(cat=='All'||CATS[i].includes(cat))&&(b[0]+b[1]+b[2]).toLowerCase().includes(q));
+ $('grid').innerHTML=list.map(([b,i])=>{const f=store.fav.includes(i),p=store.prog[i]||0;return `<article><div class="cover">${cover(b,i)}<button class="heart" data-fav="${i}" aria-pressed="${f}" aria-label="Favorite ${b[0]}">${f?'♥':'♡'}</button></div><h3>${b[0]}</h3><span class="tag">${b[1]}, ${b[2].toLowerCase()}</span><p>${b[5]}</p>${p?`<progress max="100" value="${p}" aria-label="${p}% read"></progress>`:''}<button class="read" data-read="${i}">Read</button></article>`}).join('');
+ $('empty').hidden=list.length>0;
+ $('stats').textContent=`${store.fav.length} saved to favorites.`;
+ const l=store.last;$('resume').hidden=l===null;
+ if(l!==null)$('resume').innerHTML=`Currently reading <b>${B[l][0]}</b>, ${store.prog[l]||0}%<progress max="100" value="${store.prog[l]||0}"></progress>`;
+}
+let cur=0,ready=false;
+function look(){$('page').style.setProperty('--size',store.size+'px');$('reader').classList.toggle('night',store.night);$('mode').textContent=store.night?'Paper mode':'Dark mode'}
+function track(){if(!ready)return;const p=$('page'),max=p.scrollHeight-p.clientHeight,f=max>4?Math.min(1,p.scrollTop/max):1;$('prog').value=store.prog[cur]=Math.round((ch+f)/[].concat(B[cur][6]).length*100);save()}
+function show(){const b=B[cur],c=[].concat(b[6]);
+ $('page').innerHTML=`<h2>${b[0]}</h2><small>Chapter ${ch+1} of ${c.length}, by ${b[1]}</small>`+c[ch].split('|').map(x=>`<p>${x}</p>`).join('')+(ch?`<button data-ch="-1">Previous chapter</button> `:'')+(ch<c.length-1?'<button data-ch="1">Next chapter</button>':'<small>The end.</small>');$('page').scrollTop=0}
+function openBook(i){cur=i;ready=false;store.last=i;const n=[].concat(B[i][6]).length;ch=Math.min(store.ch[i]||0,n-1);
+ show();look();$('reader').showModal();const p=$('page'),f=(store.prog[i]||0)/100*n-ch;p.scrollTop=Math.max(0,Math.min(1,f))*(p.scrollHeight-p.clientHeight);ready=true;track()}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.ch){ch+=+t.dataset.ch;store.ch[cur]=ch;show();track()}
+ if(t.dataset.cat){cat=t.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===t));render()}
+ if(t.dataset.read)openBook(+t.dataset.read);
+ if(t.dataset.fav){const i=+t.dataset.fav;store.fav=store.fav.includes(i)?store.fav.filter(x=>x!==i):[...store.fav,i];save();render()}});
+$('page').onscroll=track;
+$('resume').onclick=()=>openBook(store.last);
+$('close').onclick=()=>$('reader').close();
+$('reader').onclose=()=>{ready=false;render()};
+$('minus').onclick=()=>{store.size=Math.max(15,store.size-2);look();track();save()};
+$('plus').onclick=()=>{store.size=Math.min(29,store.size+2);look();track();save()};
+$('mode').onclick=()=>{store.night=!store.night;look();save()};
+$('q').oninput=render;
+$('fav').onclick=()=>{const b=$('fav');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');render()};
+
+// All sound is synthesized here, so there are no audio files to break.
+let ac,master,bus,timer,on=false,step=0;
+function tone(f,dur,vol,type='sine',delay=0){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(bus);o.start(t);o.stop(t+dur)}
+function noise(freq,vol){const n=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=n;s.loop=true;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(bus);s.start()}
+function start(){
+ clearInterval(timer);if(bus)bus.disconnect();bus=ac.createGain();bus.connect(master);step=0;
+ const k=$('track').selectedIndex;
+ if(k==0){noise(1400,.18);timer=setInterval(()=>{if(Math.random()<.6)tone(1200+Math.random()*2000,.07,.04)},110)}
+ if(k==1){const n=[262,294,330,392,440,523,587,659];const play=()=>{tone(n[Math.random()*8|0],3,.18,'triangle');if(step++%4==0)tone([131,110,87,98][(step>>2)%4],4,.15)};play();timer=setInterval(play,850)}
+ if(k==2){noise(500,.06);const c=[[174,220,262,330],[165,196,247,294],[147,175,220,262],[131,165,196,247]];const play=()=>{if(step%4==0)c[(step/4)%4].forEach((f,i)=>tone(f,3.2,.07,'triangle',i*.03));tone(65,.25,.25);step++};play();timer=setInterval(play,780)}
+}
+function setVol(){if(master)master.gain.value=+$('vol').value}
+$('play').onclick=()=>{
+ try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);setVol()}
+ on=!on;if(on){ac.resume();start()}else{clearInterval(timer);ac.suspend()}
+ $('play').textContent=on?'❚❚':'▶';$('play').setAttribute('aria-label',on?'Pause music':'Play music')}
+ catch(e){$('play').disabled=true;$('play').title='Sound isn’t available in this browser'}};
+$('track').onchange=()=>{if(on)start()};
+$('vol').oninput=setVol;
+const h=new Date().getHours();$('hello').textContent=(h<5?'Still up? Welcome in.':h<12?'Good morning, reader.':h<18?'Good afternoon, reader.':'Good evening, reader.');
+render();
+</script>
+</body>
+</html>
