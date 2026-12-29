@@ -7,6 +7,7 @@
 <meta name="claude:search" content="A cozy web novel library with twenty short original stories. Browse cloth-bound covers, search, save favorites, read in paper or dark mode, and play soft ambient sound.">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Karla:wght@400;700&display=swap" rel="stylesheet">
 <style>
+
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f7f2e7;--card:#fffcf4;--ink:#353c45;--soft:#646b73;--sage:#57705c;--rose:#e8c4bd;--line:#e4dccb;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#22252a;--card:#2b2f35;--ink:#e9e3d6;--soft:#b3b0a8;--sage:#a9c2a9;--rose:#7d5955;--line:#3d424a;color-scheme:dark}}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -19,89 +20,107 @@ button{cursor:pointer}
 button:hover{border-color:var(--sage)}
 button[aria-pressed=true]{background:var(--rose)}
 :focus-visible{outline:2px solid var(--sage);outline-offset:2px}
-header,main{max-width:1120px;margin:auto;padding-left:20px;padding-right:20px}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:14px}
-.brand{font-size:1.4rem;margin-right:auto}
-.music{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:28px;padding:4px}
+header,main{max-width:1120px;margin:auto;padding-left:18px;padding-right:18px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px}
+button,select,input[type=search]{min-height:44px}
+.brand{flex:1;min-width:0;font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{width:44px;height:44px;padding:0;font-size:1.3rem;display:grid;place-items:center}
+.icon svg{width:20px;height:20px}
+#q{order:5;flex:1 1 100%}
+#q[hidden],#resume[hidden]{display:none}
+.music{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:28px;padding:2px}
 .music input{width:70px;accent-color:var(--sage)}
-.hero{padding:48px 0 30px;max-width:640px}
-h1{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:12px}
-.hero p{color:var(--soft);margin:6px 0}
-#resume{margin-top:14px;text-align:left;border-radius:14px}
-progress{display:block;width:100%;height:5px;accent-color:var(--sage)}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:28px 20px;padding-bottom:60px}
-article{display:flex;flex-direction:column;gap:8px}
-.cover{position:relative;aspect-ratio:2/3;border-radius:4px 14px 14px 4px;overflow:hidden;box-shadow:0 8px 18px -10px #3a2f2588;transition:transform .2s}
-article:hover .cover{transform:translateY(-4px)}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#genres{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.cover svg{width:100%;height:100%;display:block}
-.heart{position:absolute;top:8px;right:8px;padding:3px 10px;color:var(--ink)}
-article h3{font-size:1.25rem}
-article p{margin:0;color:var(--soft);font-size:.93rem;flex:1}
-.tag{font-size:.85rem;color:var(--sage)}
-.read{background:var(--sage);color:var(--bg);border-color:var(--sage);font-weight:700}
+#play{min-width:44px}
+#hello{font-size:1.2rem;margin:14px 0 8px}
+#resume{display:block;width:100%;text-align:left;padding:5px 14px;border-radius:14px;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+progress{display:block;width:100%;height:3px;accent-color:var(--sage)}
+#genres,.row{overflow-x:auto;scrollbar-width:none}
+#genres::-webkit-scrollbar,.row::-webkit-scrollbar{display:none}
+#genres{display:flex;gap:8px;white-space:nowrap;margin:0 -18px;padding:10px 18px}
+#genres button{flex:none}
+h2.shelf{font-size:1.2rem;margin:14px 0 8px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(132px,38vw,170px);gap:12px;margin:0 -18px;padding:4px 18px 8px;scroll-padding-left:18px;scroll-snap-type:x proximity}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 12px;padding-top:12px}
+article{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;align-self:start;scroll-snap-align:start;border-radius:12px}
+.cover{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;margin-bottom:5px;box-shadow:0 6px 14px -10px #3a2f2588}
+.cover svg,.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+article h3{font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{font-size:.75rem;color:var(--sage);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read{position:absolute;inset:0;z-index:1;opacity:0}
+article:has(.read:focus-visible){outline:2px solid var(--sage)}
+.heart{position:absolute;top:6px;right:6px;z-index:2;width:44px;height:44px;padding:0}
+.about{color:var(--soft);font-size:.9rem;border-top:1px solid var(--line);margin-top:24px;padding:16px 0 32px}
 dialog{width:min(720px,100%);height:min(88vh,100%);padding:0;border:0;border-radius:18px;background:#f6ecd7;color:#3a3833;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
 dialog.night{background:#202328;color:#d9d4c8}
 dialog::backdrop{background:#1d2024aa}
 .bar{display:flex;gap:6px;justify-content:flex-end;padding:10px;border-bottom:1px solid #8884}
-.bar button,#page button{background:none;border-color:#8886}
+.bar button{background:none;border-color:#8886}
 #page{overflow:auto;padding:28px clamp(20px,7vw,80px) 60px;font:var(--size,19px)/1.75 Newsreader,Georgia,serif}
 #page h2{font-size:1.6em}
 #page small{display:block;margin:6px 0 24px;opacity:.8}
-/* Mobile layout */
+#page button{min-height:44px}
 @media(max-width:640px){
-header,main{padding-left:16px;padding-right:16px}
-.brand{width:100%}
-#q{flex:1;min-width:0}
-button,select,input[type=search]{min-height:44px}
-.music{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 16px);flex-wrap:nowrap;background:var(--card);box-shadow:0 6px 20px -8px #0006}
-#play{min-width:44px}
-.music select{min-width:0;padding:6px 10px}
-.music input{width:64px;min-width:0;height:44px}
-.hero{padding:28px 0 22px}
-h1{font-size:2rem}
-.hero p{font-size:1.05rem}
-#resume{width:100%}
-#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px;padding-bottom:100px}
-article h3{font-size:1.1rem}
-article p{font-size:.9rem}
-.heart{min-width:44px;top:6px;right:6px}
-.read{width:100%}
+main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.music{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 16px);background:var(--card);box-shadow:0 6px 20px -8px #0006}
+.music button,.music select{border:0;background:transparent}
+.music select{min-width:0;padding:4px 8px;font-size:.9rem}
+.music input{width:64px;min-width:0}
 #reader{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0;padding-top:env(safe-area-inset-top,0px)}
 #prog{order:1;flex:none}
 #page{order:2;flex:1;min-height:0;padding:24px 22px 40px}
 .bar{order:3;border-bottom:0;border-top:1px solid #8884;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
 .bar button{flex:1;padding:6px}
 }
-@media(max-width:359px){
-#grid{grid-template-columns:1fr}
-}
+@media(max-width:359px){.brand{font-size:1.05rem}}
+.feature{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:12px;padding:22px;text-align:left;background:var(--rose);border:0;border-radius:18px}
+.feature small{font-size:.8rem}
+.feature strong{font:600 1.6rem/1.15 Newsreader,Georgia,serif}
+.feature span{max-width:460px;font-size:.95rem}
+.feature em{font-style:normal;font-weight:700;margin-top:6px}
+h2.shelf{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.cover{transition:transform .2s}
+article:hover .cover{transform:translateY(-3px)}
+article:active .cover{transform:scale(.97)}
+footer{text-align:center;color:var(--soft);padding:28px 18px 100px;border-top:1px solid var(--line)}
+footer p{margin:4px 0}
+@media(max-width:640px){main{padding-bottom:0}}
+.pic{margin:0 0 24px;padding:16px;border:1px solid #8884;border-radius:16px;text-align:center}
+.pic div{font-size:2.5rem}
+.pic figcaption{font-size:.9em}
+.pic img{display:block;width:100%;border-radius:12px;margin-bottom:8px}
 </style>
 </head>
 <body>
 <header>
 <div class="brand serif">🍵 The Teacup Library</div>
-<input type="search" id="q" placeholder="Search title, author, genre" aria-label="Search stories">
-<button id="fav" aria-pressed="false">♡ Favorites</button>
+<button class="icon" id="sbtn" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+<button class="icon" id="fav" aria-pressed="false" aria-label="Favorites">♡</button>
 <div class="music" role="group" aria-label="Ambient music">
 <button id="play" aria-label="Play music">▶</button>
 <select id="track" aria-label="Track"><option>Rain on Leaves</option><option>Soft Piano</option><option>Warm Lo-Fi</option></select>
 <input id="vol" type="range" min="0" max="1" step=".05" value=".5" aria-label="Volume">
 </div>
+<input type="search" id="q" placeholder="Search title, author, genre" aria-label="Search stories" hidden>
 </header>
 <main>
-<section class="hero">
 <h1 id="hello">Welcome in.</h1>
-<p>Put the kettle on and pick something gentle. There’s nowhere you need to be for a few pages.</p>
-<p><b>20 stories</b>, all free to read. <span id="stats"></span></p>
 <button id="resume" hidden></button>
-</section>
+<button class="feature" data-read="10">
+  <small>Featured story</small>
+  <strong>Sakura on the Last Platform</strong>
+  <span>Two students share one bench, one spring, and the train that will part them.</span>
+  <em>Start reading →</em>
+</button>
 <nav id="genres" aria-label="Genres"><button data-cat="All" aria-pressed="true">All</button><button data-cat="Cozy" aria-pressed="false">Cozy</button><button data-cat="Romance" aria-pressed="false">Romance</button><button data-cat="Slice of life" aria-pressed="false">Slice of life</button><button data-cat="Adventure" aria-pressed="false">Isekai/Adventure</button></nav>
-<div id="grid"></div>
+<div id="library"></div>
 <p id="empty" hidden>No stories match. Clear the search, choose All, or turn off Favorites.</p>
+<p class="about">Put the kettle on and pick something gentle. <b>20 stories</b>, all free to read. <span id="stats"></span></p>
 </main>
+<footer>
+  <b>🍵 The Teacup Library</b>
+  <p>Small stories for quiet moments.</p>
+</footer>
 <dialog id="reader" aria-label="Story reader">
 <div class="bar"><button id="minus" aria-label="Smaller text">A−</button><button id="plus" aria-label="Larger text">A+</button><button id="mode">Dark mode</button><button id="close">Close</button></div>
 <progress id="prog" max="100" value="0" aria-label="Reading progress"></progress>
@@ -218,14 +237,22 @@ STARS+`<g stroke="#ffd36b" stroke-width="4" stroke-dasharray="3 9" fill="none"><
 STARS+`<circle cx="60" cy="60" r="28" fill="#f6e7b0"/><circle cx="140" cy="80" r="18" fill="#c9b6ee"/><path d="M30 150q35-15 70 8q35-23 70-8v45q-35-15-70 8q-35-23-70-8Z" fill="#fdf6e5"/><path d="M100 158v45M45 165h40M115 165h40M45 178h40" stroke="#8260a8" stroke-width="2"/>`
 );
 BG.push('#b9d3e8','#1c2347','#8ec5e8','#33465e','#4b4f66','#f2c9a0','#6f9a82','#1e2038','#5f4b7a','#2b2d5c');
-const svgCover=([t],i)=>`<svg viewBox="0 0 200 300" role="img" aria-label="Cover of ${t}"><rect width="200" height="300" fill="${BG[i]}"/>${ART[i]}<rect y="215" width="200" height="85" fill="#fdf6e5"/><g fill="#353c45" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="18">${t.match(/.{1,18}(\s|$)/g).map((l,n,a)=>`<text x="100" y="${264-(a.length-1)*11+n*22}">${l.trim()}</text>`).join('')}</g></svg>`;
+const svgCover=([t],i)=>`<svg viewBox="0 0 200 215" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cover of ${t}"><rect width="200" height="215" fill="${BG[i]}"/>${ART[i]}</svg>`;
 // A coverImage sits on top of the SVG, so a broken link falls back to the drawing.
 const cover=(b,i)=>svgCover(b,i)+(b[7]?`<img src="${b[7]}" alt="" onerror="this.remove()">`:'');
 let cat='All',ch=0;
+const PICKS=[0,10,11,3,13,5,19];
+function card(i){const b=B[i],f=store.fav.includes(i),p=store.prog[i]||0;
+ return `<article><div class="cover">${cover(b,i)}</div><button class="heart" data-fav="${i}" aria-pressed="${f}" aria-label="Favorite ${b[0]}">${f?'♥':'♡'}</button><h3>${b[0]}</h3><span class="tag">${b[1]}</span>${p?`<progress max="100" value="${p}" aria-label="${p}% read"></progress>`:''}<button class="read" data-read="${i}" aria-label="Read ${b[0]}"></button></article>`}
 function render(){
  const q=$('q').value.toLowerCase(),only=$('fav').getAttribute('aria-pressed')=='true';
- const list=B.map((b,i)=>[b,i]).filter(([b,i])=>(!only||store.fav.includes(i))&&(cat=='All'||CATS[i].includes(cat))&&(b[0]+b[1]+b[2]).toLowerCase().includes(q));
- $('grid').innerHTML=list.map(([b,i])=>{const f=store.fav.includes(i),p=store.prog[i]||0;return `<article><div class="cover">${cover(b,i)}<button class="heart" data-fav="${i}" aria-pressed="${f}" aria-label="Favorite ${b[0]}">${f?'♥':'♡'}</button></div><h3>${b[0]}</h3><span class="tag">${b[1]}, ${b[2].toLowerCase()}</span><p>${b[5]}</p>${p?`<progress max="100" value="${p}" aria-label="${p}% read"></progress>`:''}<button class="read" data-read="${i}">Read</button></article>`}).join('');
+ const all=B.map((b,i)=>i),inCat=c=>all.filter(i=>CATS[i].includes(c));
+ const list=all.filter(i=>(!only||store.fav.includes(i))&&(cat=='All'||CATS[i].includes(cat))&&(B[i][0]+B[i][1]+B[i][2]).toLowerCase().includes(q));
+ const pos=Object.fromEntries([...document.querySelectorAll('.row')].map(r=>[r.dataset.name,r.scrollLeft]));
+ const shelf=(name,ids)=>ids.length?`<h2 class="shelf">${name}</h2><div class="row" data-name="${name}">${ids.map(card).join('')}</div>`:'';
+ $('library').innerHTML=(q||only||cat!='All')?`<div class="results">${list.map(card).join('')}</div>`:
+  shelf('Favorites',store.fav)+shelf('Picks',PICKS)+shelf('Cozy & Gentle',inCat('Cozy'))+shelf('Romance',inCat('Romance'))+shelf('Isekai & Adventure',inCat('Adventure'))+shelf('All stories',all);
+ document.querySelectorAll('.row').forEach(r=>r.scrollLeft=pos[r.dataset.name]||0);
  $('empty').hidden=list.length>0;
  $('stats').textContent=`${store.fav.length} saved to favorites.`;
  const l=store.last;$('resume').hidden=l===null;
@@ -251,7 +278,8 @@ $('minus').onclick=()=>{store.size=Math.max(15,store.size-2);look();track();save
 $('plus').onclick=()=>{store.size=Math.min(29,store.size+2);look();track();save()};
 $('mode').onclick=()=>{store.night=!store.night;look();save()};
 $('q').oninput=render;
-$('fav').onclick=()=>{const b=$('fav');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');render()};
+$('fav').onclick=()=>{const b=$('fav'),on=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',on);b.textContent=on?'♥':'♡';render()};
+$('sbtn').onclick=()=>{const q=$('q');q.hidden=!q.hidden;$('sbtn').setAttribute('aria-expanded',!q.hidden);if(q.hidden){q.value='';render()}else q.focus()};
 
 // All sound is synthesized here, so there are no audio files to break.
 let ac,master,bus,timer,on=false,step=0;
@@ -272,30 +300,47 @@ $('play').onclick=()=>{
  catch(e){$('play').disabled=true;$('play').title='Sound isn’t available in this browser'}};
 $('track').onchange=()=>{if(on)start()};
 $('vol').oninput=setVol;
+// One card per chapter, in the same order as the stories
+const PIC=[
+['🌙🍞💡|A baker makes magic bread at night. A man eats it and remembers where a lost thing is.'],
+['🗼✉️🌸|A man at a lighthouse gets a letter for another person. He writes back.'],
+['🌳🍊🫙|Two women fight about oranges. Then they give each other food and become friendly.'],
+['🐈🎨🗺️|A cat walks on a map with paint on its feet. The new lines become real roads.'],
+['☂️🔧👧|A woman fixes a small yellow umbrella. It holds happy memories of rain.'],
+['🐉🫖⚔️|An old dragon opens a tea shop. An old knight comes to drink tea.'],
+['🎻🤫🎶|Shy people do not like to play music in front of others. Then they try together.'],
+['🚀🌱👦|On a spaceship, an old gardener plants seeds and teaches a child.'],
+['⛰️❄️👴|A girl borrows snow from a mountain to make her grandfather happy.'],
+['📚🌸💌|A man finds flowers in library books. Someone wants him to notice her.'],
+['🌸🎻🚉|A girl meets a boy at a train station.','🍵💌🎓|They become close. He must go to a music school far away.','🚆👋☀️|He leaves. They promise to meet again in summer.'],
+['😴🚆✨|A tired man wakes up on a train in the sky.','🐦💡📱|He meets an old man. He remembers his mother’s message.','🌍🏠📞|He chooses to go home and calls his mother.'],
+['🪜🏝️🪁|A student falls into a world of flying islands.','🔔🗺️🎵|The islands move. She uses their sounds to make a map.','🚪☕🏝️|She can go home, but she chooses to stay for now.'],
+['🏮🌧️🛵|A painter and a food delivery boy meet in the rain.','🐟🌧️😊|He keeps visiting her. They like each other.','⛲🏮❤️|He gets wet to have a reason to see her. She gives him a lantern.'],
+['🧺🧦🛡️|A woman finds a tiny knight inside a washing shop.','🧦🏠💬|She gives socks to the tiny people and hears their news.','✍️🤝🍲|People work together to save the shop.'],
+['🏖️🏪👵|A boy helps at his grandmother’s shop.','🍙🏃🤧|A regular customer is sick. The boy takes him food.','🍦🌊💬|The boy and his grandmother sit and talk.'],
+['🏥✨🌼|A tired nurse wakes up in a new world with healing magic.','😓🍞😢|She works too much. A girl gives her bread and care.','📅🌳😴|Now she rests and teaches others to help.'],
+['👻⛩️🍧|A boy meets a ghost girl who wants to see fireworks.','🎪🚶❤️|They enjoy the festival. He likes her, but she must leave.','🎆👋😢|She sees the fireworks and says goodbye.'],
+['☕🧙✨|A witch uses magic and gets a coffee maker, not a wolf.','🏰☕😊|He makes drinks. People are not afraid of the witch now.','🚪🏠❤️|He can go home, but he chooses to stay.'],
+['📓🍋🌙|A woman finds messages from another world in her notebook.','🍃🌙💌|They send gifts and feel less lonely.','🌘🚪🍋|A door will open. She waits to meet him.']
+];
+const plainShow=show;
+show=function(){
+  plainShow();
+  const [art,text]=PIC[cur][ch].split('|');
+  $('page').querySelector('small').insertAdjacentHTML('afterend',`<figure class="pic"><div aria-hidden="true">${art}</div><figcaption>${text}</figcaption></figure>`);
+};
 const h=new Date().getHours();$('hello').textContent=(h<5?'Still up? Welcome in.':h<12?'Good morning, reader.':h<18?'Good afternoon, reader.':'Good evening, reader.');
 render();
+// Real pictures: pictures/story-chapter.jpg
+const emojiShow=show;
+show=function(){
+  emojiShow();
+  const box=$('page').querySelector('.pic');
+  const img=new Image();
+  img.alt='';
+  img.onload=()=>box.querySelector('div').replaceWith(img);
+  img.src=`pictures/${cur+1}-${ch+1}.jpg`;
+};
 </script>
 </body>
-<!-- Compact mobile cards -->
-<style>
-@media(max-width:640px){
-.hero h1{order:0;font-size:1.15rem;margin:8px 0 0;padding:0;border:0}
-#genres{padding-top:8px;padding-bottom:10px}
-#resume:not([hidden]){margin-bottom:10px}
-#grid{gap:14px 12px}
-article{position:relative;gap:3px;align-self:start;border-radius:12px}
-.cover{aspect-ratio:200/215;border-radius:12px;margin-bottom:4px}
-.cover svg{height:auto}
-.cover svg>g[text-anchor]{display:none}
-article h3{font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tag{font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-article p{display:none}
-article progress{height:3px}
-/* The invisible Read button covers the card, so a tap anywhere opens it */
-.read{position:absolute;inset:0;z-index:1;opacity:0;margin:0}
-.heart{z-index:2}
-article:has(.read:focus-visible){outline:2px solid var(--sage);outline-offset:3px}
-}
-</style>
-</script>
 </html>
