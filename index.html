@@ -534,6 +534,31 @@ kmButton.onclick=()=>{lang=lang==='en'?'km':'en';label();showLanguage()};
 const englishShow=show;
 show=function(){englishShow();showLanguage()};
 label();
+// ---------- Picture fix ----------
+const beforeFix=show;
+show=function(){
+  beforeFix();
+  const box=$('page').querySelector('.pic');
+  if(!box)return;
+  const cap=box.querySelector('figcaption');
+  const holder=document.createElement('span');
+  holder.style.cssText='display:block;font-size:2.5rem';
+  holder.textContent=PIC[cur][ch].split('|')[0];
+  box.replaceChildren(holder,cap);
+
+  const name=`pictures/${cur+1}-${ch+1}`;
+  const endings=['.jpg','.png','.jpeg','.jpg.jpg','.jpg.png'];
+  const img=new Image();
+  img.alt='';
+  img.style.cssText='display:block;width:100%;border-radius:12px;margin-bottom:8px';
+  let n=0;
+  img.onload=()=>holder.replaceWith(img);
+  img.onerror=()=>{
+    if(++n<endings.length){img.src=name+endings[n];return}
+    cap.append(document.createElement('br'),'Picture not found: '+name+'.jpg');
+  };
+  img.src=name+endings[0];
+};
 const h=new Date().getHours();$('hello').textContent=(h<5?'Still up? Welcome in.':h<12?'Good morning, reader.':h<18?'Good afternoon, reader.':'Good evening, reader.');
 render();
 </script>
