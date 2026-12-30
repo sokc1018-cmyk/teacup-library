@@ -103,6 +103,13 @@ footer p{margin:4px 0}
 .bar{flex-wrap:wrap}
 #page p[lang=km]{font-family:'Noto Serif Khmer',serif;line-height:2.2}
 .km-note{font-family:Karla,system-ui,sans-serif;font-size:14px;opacity:.8}
+#newBox h2{font-size:1.2rem;margin:18px 0 8px}
+.new-row{display:flex;gap:12px;overflow-x:auto;padding:4px 0 10px}
+.new-item{flex:0 0 160px;background:none;border:0;border-radius:12px;padding:0;text-align:left}
+.new-item .cover{display:block;position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden}
+.new-item strong{display:block;margin-top:6px;font:600 .95rem/1.2 Newsreader,Georgia,serif}
+.new-badge{position:absolute;top:8px;left:8px;z-index:2;background:var(--rose);color:var(--ink);border-radius:99px;padding:2px 10px;font-size:.75rem;font-weight:700}
+@media(max-width:640px){.new-item{flex-basis:40%}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Khmer&display=swap" rel="stylesheet">
 </head>
@@ -580,6 +587,41 @@ show=function(){
   };
   img.src=name+endings[0];
 };
+// ---------- New shelf: stories added after the first 20 ----------
+const newest=B.map((b,i)=>i).slice(20).reverse();
+const newBox=document.createElement('section');
+newBox.id='newBox';
+newBox.innerHTML='<h2>New</h2><div class="new-row">'+newest.map(i=>`<button class="new-item" data-read="${i}"><span class="cover">${cover(B[i],i)}<span class="new-badge">New</span></span><strong>${B[i][0]}</strong></button>`).join('')+'</div>';
+document.querySelector('#library,#grid').before(newBox);
+function updateNew(){
+  const genre=document.querySelector('[data-cat][aria-pressed="true"]');
+  const filtering=$('q').value||$('fav').getAttribute('aria-pressed')==='true'||(genre&&genre.dataset.cat!=='All');
+  newBox.hidden=!newest.length||Boolean(filtering);
+}
+document.addEventListener('click',updateNew);
+$('q').addEventListener('input',updateNew);
+updateNew();
+
+// ---------- Share button ----------
+const shareButton=document.createElement('button');
+shareButton.textContent='Share';
+$('close').before(shareButton);
+shareButton.onclick=async()=>{
+  const url=new URL(location.href);
+  url.search='?story='+(cur+1);
+  url.hash='';
+  try{
+    if(navigator.share){await navigator.share({title:B[cur][0],url:url.href});return}
+    await navigator.clipboard.writeText(url.href);
+    shareButton.textContent='Link copied';
+    setTimeout(()=>shareButton.textContent='Share',2000);
+  }catch(e){
+    if(e.name!=='AbortError')prompt('Copy this link:',url.href);
+  }
+};
+// open the story from a shared link
+const shared=Number(new URLSearchParams(location.search).get('story'))-1;
+if(B[shared])setTimeout(()=>openBook(shared),0);
 const h=new Date().getHours();$('hello').textContent=(h<5?'Still up? Welcome in.':h<12?'Good morning, reader.':h<18?'Good afternoon, reader.':'Good evening, reader.');
 render();
 </script>
