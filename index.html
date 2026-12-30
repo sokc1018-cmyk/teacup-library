@@ -89,7 +89,22 @@ footer p{margin:4px 0}
 .pic div{font-size:2.5rem}
 .pic figcaption{font-size:.9em}
 .pic img{display:block;width:100%;border-radius:12px;margin-bottom:8px}
+#page button{background:#57705c;color:#fff;border:0;margin:8px 8px 0 0;font-family:Karla,system-ui,sans-serif;font-size:16px}
+.wrap{position:relative}
+.arrow{display:none}
+@media(hover:hover) and (pointer:fine){
+.arrow:not([hidden]){display:grid;place-items:center;position:absolute;top:88px;z-index:5;width:44px;height:44px;padding:0;font-size:1.6rem;line-height:1;box-shadow:0 4px 12px -4px #0006}
+.arrow.prev{left:-12px}
+.arrow.next{right:-12px}
+.can-drag{user-select:none}
+.can-drag,.can-drag button:not(.heart){cursor:grab}
+.dragging,.dragging button{cursor:grabbing!important}
+}
+.bar{flex-wrap:wrap}
+#page p[lang=km]{font-family:'Noto Serif Khmer',serif;line-height:2.2}
+.km-note{font-family:Karla,system-ui,sans-serif;font-size:14px;opacity:.8}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Khmer&display=swap" rel="stylesheet">
 </head>
 <body>
 <header>
@@ -115,12 +130,13 @@ footer p{margin:4px 0}
 <nav id="genres" aria-label="Genres"><button data-cat="All" aria-pressed="true">All</button><button data-cat="Cozy" aria-pressed="false">Cozy</button><button data-cat="Romance" aria-pressed="false">Romance</button><button data-cat="Slice of life" aria-pressed="false">Slice of life</button><button data-cat="Adventure" aria-pressed="false">Isekai/Adventure</button></nav>
 <div id="library"></div>
 <p id="empty" hidden>No stories match. Clear the search, choose All, or turn off Favorites.</p>
-<p class="about">Put the kettle on and pick something gentle. <b>20 stories</b>, all free to read. <span id="stats"></span></p>
-</main>
-<footer>
+<p class="about">Put the kettle on and pick something gentle. <b>21 stories</b>, all free to read. <span id="stats">
+  <footer>
   <b>🍵 The Teacup Library</b>
   <p>Small stories for quiet moments.</p>
 </footer>
+</span></p>
+</main>
 <dialog id="reader" aria-label="Story reader">
 <div class="bar"><button id="minus" aria-label="Smaller text">A−</button><button id="plus" aria-label="Larger text">A+</button><button id="mode">Dark mode</button><button id="close">Close</button></div>
 <progress id="prog" max="100" value="0" aria-label="Reading progress"></progress>
@@ -320,7 +336,7 @@ const PIC=[
 ['🏖️🏪👵|A boy helps at his grandmother’s shop.','🍙🏃🤧|A regular customer is sick. The boy takes him food.','🍦🌊💬|The boy and his grandmother sit and talk.'],
 ['🏥✨🌼|A tired nurse wakes up in a new world with healing magic.','😓🍞😢|She works too much. A girl gives her bread and care.','📅🌳😴|Now she rests and teaches others to help.'],
 ['👻⛩️🍧|A boy meets a ghost girl who wants to see fireworks.','🎪🚶❤️|They enjoy the festival. He likes her, but she must leave.','🎆👋😢|She sees the fireworks and says goodbye.'],
-['☕🧙✨|A witch uses magic and gets a coffee maker, not a wolf.','🏰☕😊|He makes drinks. People are not afraid of the witch now.','🚪🏠❤️|He can go home, but he chooses to stay.'],
+['☕🧙✨|A witch uses magic and gets a coffee maker, not a wolf.','🏰☕😊|she makes drinks. People are not afraid of the witch now.','🚪🏠❤️|she can go home, but she chooses to stay.'],
 ['📓🍋🌙|A woman finds messages from another world in her notebook.','🍃🌙💌|They send gifts and feel less lonely.','🌘🚪🍋|A door will open. She waits to meet him.']
 ];
 const plainShow=show;
@@ -329,18 +345,197 @@ show=function(){
   const [art,text]=PIC[cur][ch].split('|');
   $('page').querySelector('small').insertAdjacentHTML('afterend',`<figure class="pic"><div aria-hidden="true">${art}</div><figcaption>${text}</figcaption></figure>`);
 };
-const h=new Date().getHours();$('hello').textContent=(h<5?'Still up? Welcome in.':h<12?'Good morning, reader.':h<18?'Good afternoon, reader.':'Good evening, reader.');
-render();
 // Real pictures: pictures/story-chapter.jpg
 const emojiShow=show;
 show=function(){
   emojiShow();
-  const box=$('page').querySelector('.pic');
+  const art=$('page').querySelector('.pic div');
   const img=new Image();
   img.alt='';
-  img.onload=()=>box.querySelector('div').replaceWith(img);
+  img.style.cssText='aspect-ratio:3/2;object-fit:contain;background:#8882';
+  img.onerror=()=>img.replaceWith(art);
+  art.replaceWith(img);
   img.src=`pictures/${cur+1}-${ch+1}.jpg`;
+  // load the next chapter's picture early
+  if(ch+1<[].concat(B[cur][6]).length) new Image().src=`pictures/${cur+1}-${ch+2}.jpg`;
 };
+// Shelf arrows and mouse dragging (desktop and laptop only)
+const desktop=matchMedia('(hover: hover) and (pointer: fine)');
+function setupShelf(row){
+  if(row.parentElement.classList.contains('wrap'))return;
+  const left=row.scrollLeft,wrap=document.createElement('div');
+  wrap.className='wrap';
+  row.before(wrap);
+  wrap.append(row);
+  row.scrollLeft=left;
+  const arrow=(side,sign,label,dir)=>{
+    const b=document.createElement('button');
+    b.className='arrow '+side;
+    b.textContent=sign;
+    b.hidden=true;
+    b.setAttribute('aria-label',label);
+    b.onclick=()=>row.scrollBy({left:dir*row.clientWidth*.8,behavior:'smooth'});
+    wrap.append(b);
+    return b;
+  };
+  const prev=arrow('prev','‹','Scroll left',-1),next=arrow('next','›','Scroll right',1);
+  const update=()=>{
+    const max=row.scrollWidth-row.clientWidth;
+    prev.hidden=max<=1||row.scrollLeft<=1;
+    next.hidden=max<=1||row.scrollLeft>=max-1;
+    row.classList.toggle('can-drag',max>1);
+  };
+  row.addEventListener('scroll',update);
+  new ResizeObserver(update).observe(row);
+  let moved=false;
+  row.addEventListener('pointerdown',e=>{
+    moved=false;
+    if(!desktop.matches||e.pointerType!=='mouse'||e.button!==0||e.target.closest('.heart'))return;
+    const x=e.clientX,start=row.scrollLeft;
+    const move=ev=>{
+      const dx=ev.clientX-x;
+      if(Math.abs(dx)>5)moved=true;
+      if(moved){
+        row.style.scrollSnapType='none';
+        row.classList.add('dragging');
+        row.scrollLeft=start-dx;
+      }
+    };
+    const stop=()=>{
+      removeEventListener('pointermove',move);
+      removeEventListener('pointerup',stop);
+      removeEventListener('pointercancel',stop);
+      row.style.scrollSnapType='';
+      row.classList.remove('dragging');
+    };
+    addEventListener('pointermove',move);
+    addEventListener('pointerup',stop);
+    addEventListener('pointercancel',stop);
+  });
+  // a drag must not open a book
+  row.addEventListener('click',e=>{
+    if(moved&&e.detail){e.preventDefault();e.stopPropagation()}
+    moved=false;
+  },true);
+  update();
+}
+const shelfBox=document.querySelector('#library,#grid');
+const setupShelves=()=>shelfBox.querySelectorAll('.row,div.shelf').forEach(setupShelf);
+new MutationObserver(setupShelves).observe(shelfBox,{childList:true});
+setupShelves();
+// ---------- My story ----------
+const MY_AUTHOR='Zachary'; // change to your name
+const MY_CHAPTERS=[
+`The Talking Teacup|At the end of a quiet alley scented with dried tea leaves and rain, Lin opened the doors to her small library every morning. That day, a pale blue porcelain teacup trembled gently on the wooden table and whispered that a single page was losing its light on the Island of Drifting Clouds.`,
+`The Door Beneath the Stairs|Lin tucked her journal into her leather satchel and turned the brass key beneath the wooden stairs. Instead of damp earth or dust, she found a white stone path stretching into the evening sky, lined with tiny lanterns drifting in the breeze.`,
+`The Keeper of the Star Map|At the first stop, Lin met Milo, a boy in a long brown coat holding a glass compass. His compass did not point north—it pointed toward the place where emotions ran deepest.`,
+`The Paper Boat on the Cloud Sea|They boarded a small wooden boat whose sail was stitched from old book pages. The wind blew softly like a lullaby, and the thick clouds parted silently to let the boat glide through the mist.`,
+`The Village of Forgotten Hours|Halfway through their journey, the boat docked at a village where every clock had stopped at four in the afternoon. Over warm cups of tea, the villagers told Lin that the missing page had been hidden atop the tower by the Shadow of Hurry.`,
+`The Pact at the Cliff's Edge|Lin and Milo climbed to the top of the tower and faced a glass bird guarding the glowing book. Instead of fighting, Lin poured a cup of warm tea onto the stone—calming the bird and unlocking the first page of the secret.`,
+`The Bridge of Honey and Moonlight|After the glass bird unlocked the first page, the white stone path branched into a bridge of moonlight spanning a deep ravine. Milo's glass compass glowed a soft gold and led them into the Whispering Forest, where the leaves sang songs about memories not yet written.`,
+`The Greenhouse of Seasons|At the heart of the forest, they discovered a small greenhouse where sunflowers bloomed in winter and gentle snow fell over green tea bushes. Milo realized that the Shadow of Hurry was not an enemy, but a force born from the fear of running out of time.`,
+`The Unsent Letters|Lin opened a small wooden box beneath a tea tree and found bundles of letters written by past travelers. Each letter held a simple promise—waiting for a friend, or returning to share another cup of tea together.`,
+`The Storm of Silver Paper|Before they could reach the end, a sudden gale swept hundreds of silver sheets of paper into the sky. Their wooden boat rocked wildly, but Lin bound the pages together with threads of hope, turning the storm into a flock of paper birds that guided their way.`,
+`The Heart of the Island of Drifting Clouds|At the center of the island stood an old wooden table with two empty teacups. Lin returned the missing page to her journal, and a warm light spread across the sky, bringing their long quest to an end.`,
+`A New Morning at the Teacup Library|When Lin awoke, sunlight streamed through the window of her little library. The pale blue porcelain teacup sat quietly on the table, but beside it rested a small glass compass—a sign that the next adventure always waits for a ready heart.`
+];
+const mine=B.length;
+B.push(['The Teacup Library and the Milky-Sky Map',MY_AUTHOR,'Cozy fantasy','','','A talking teacup sends Lin across the sky to save a fading page.',MY_CHAPTERS,'']);
+CATS.push(['Cozy','Adventure']);
+BG.push('#2b2d5c');
+ART.push('<g fill="#fff"><circle cx="30" cy="35" r="2"/><circle cx="165" cy="30" r="3"/><circle cx="100" cy="20" r="2"/></g><path d="M20 195Q150 170 90 120T175 55" fill="none" stroke="#f6e7b0" stroke-width="8" stroke-dasharray="4 9"/><path d="M45 125h80v20a40 35 0 01-80 0Z" fill="#a9c9e0"/><path d="M125 130q30 8-4 32" fill="none" stroke="#a9c9e0" stroke-width="8"/>');
+if(typeof PICKS!=='undefined')PICKS.unshift(mine);
+if(typeof PIC!=='undefined')PIC.push([
+'🫖✨📖|A teacup talks. It says a book page is fading.',
+'🗝️🚪🏮|Lin opens a door and finds a path in the sky.',
+'👦🧭⭐|Lin meets Milo. He has a special compass.',
+'⛵📄☁️|They sail a boat over the clouds.',
+'🏘️🕓🍵|In a village, all the clocks have stopped.',
+'🗼🐦🍵|Lin gives warm tea, and the glass bird becomes calm.',
+'🌉🌙🌳|They cross a bridge to a singing forest.',
+'🌻❄️⏳|They learn the Shadow is born from fear.',
+'📦✉️🤝|Lin finds old letters with promises.',
+'🌪️📄🕊️|A storm of paper turns into paper birds.',
+'🏝️🫖💡|Lin puts the page back. Light fills the sky.',
+'☀️📚🧭|Lin wakes up at home and finds a compass.'
+]);
+// English to Khmer
+const kmButton=document.createElement('button');
+$('minus').before(kmButton);
+let lang='en',job=0;
+const memory={};
+const label=()=>kmButton.textContent=lang==='km'?'Original (EN)':'ខ្មែរ';
+
+// The free service takes at most 500 bytes at a time
+function pieces(text){
+  const out=[''];
+  for(const s of text.match(/[^.!?]+[.!?]+[”"’]*\s*|[^.!?]+$/g)||[text]){
+    const i=out.length-1;
+    if(out[i]&&new TextEncoder().encode(out[i]+s).length>450)out.push(s);
+    else out[i]+=s;
+  }
+  return out;
+}
+
+async function toKhmer(text){
+  const done=[];
+  for(const part of pieces(text)){
+    const res=await fetch('https://api.mymemory.translated.net/get?langpair=en|km&q='+encodeURIComponent(part),{signal:AbortSignal.timeout(15000)});
+    const data=await res.json();
+    const t=data.responseData&&data.responseData.translatedText;
+    if(!res.ok||Number(data.responseStatus)!==200||!t||t.includes('MYMEMORY WARNING'))throw new Error('Translation failed');
+    done.push(t);
+  }
+  return done.join(' ');
+}
+
+function note(message){
+  $('page').querySelector('.km-note')?.remove();
+  if(!message)return;
+  const n=document.createElement('p');
+  n.className='km-note';
+  n.setAttribute('role','status');
+  n.textContent=message;
+  $('page').querySelector(':scope>p').before(n);
+}
+
+async function showLanguage(){
+  const mine=++job;
+  note('');
+  const ps=[...$('page').querySelectorAll(':scope>p')];
+  ps.forEach(p=>{p.dataset.en??=p.textContent});
+  if(lang==='en'){
+    ps.forEach(p=>{p.textContent=p.dataset.en;p.removeAttribute('lang')});
+    return;
+  }
+  const en=ps.map(p=>p.dataset.en),key=`km:${cur}:${ch}`;
+  const put=list=>ps.forEach((p,i)=>{p.textContent=list[i];p.lang='km'});
+  let saved=memory[key];
+  try{saved=saved||JSON.parse(localStorage.getItem(key))}catch(e){}
+  if(saved&&saved.source===en.join('|')){put(saved.km);return}
+  note('Translating to Khmer…');
+  try{
+    const km=[];
+    for(const text of en)km.push(await toKhmer(text));
+    memory[key]={source:en.join('|'),km};
+    try{localStorage.setItem(key,JSON.stringify(memory[key]))}catch(e){}
+    if(mine!==job)return;
+    note('');
+    put(km);
+  }catch(e){
+    if(mine!==job)return;
+    lang='en';
+    label();
+    note('Khmer translation isn’t available right now. Showing English.');
+  }
+}
+
+kmButton.onclick=()=>{lang=lang==='en'?'km':'en';label();showLanguage()};
+const englishShow=show;
+show=function(){englishShow();showLanguage()};
+label();
+const h=new Date().getHours();$('hello').textContent=(h<5?'Still up? Welcome in.':h<12?'Good morning, reader.':h<18?'Good afternoon, reader.':'Good evening, reader.');
+render();
 </script>
 </body>
 </html>
