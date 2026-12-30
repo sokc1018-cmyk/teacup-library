@@ -110,6 +110,21 @@ footer p{margin:4px 0}
 .new-item strong{display:block;margin-top:6px;font:600 .95rem/1.2 Newsreader,Georgia,serif}
 .new-badge{position:absolute;top:8px;left:8px;z-index:2;background:var(--rose);color:var(--ink);border-radius:99px;padding:2px 10px;font-size:.75rem;font-weight:700}
 @media(max-width:640px){.new-item{flex-basis:40%}}
+/* ---------- Chapter pictures ---------- */
+.shot{margin:0 0 14px}
+.shot img{display:block;width:100%;max-width:100%;height:auto;border-radius:12px}
+.shot small{display:block;margin:6px 0 0!important}
+.shot .missing{padding:24px;border:1px dashed #8886;border-radius:12px;font-size:.85em}
+
+/* ---------- Page turning ---------- */
+#reader{perspective:1200px}
+#page{touch-action:pan-y pinch-zoom;flex:1;min-height:0}
+#page [data-ch]{display:none} /* replaced by the bottom buttons */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-top:1px solid #8884;flex:none}
+.pager button{min-width:88px;min-height:44px;background:none;border:1px solid #8886}
+.pager button:disabled{opacity:.35}
+.pager span{font-size:13px;opacity:.8}
+@media(max-width:640px){.pager{order:2}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Khmer&display=swap" rel="stylesheet">
 </head>
@@ -487,6 +502,27 @@ PIC.push([
 '⏳🤔💬|Kiro takes two days to think carefully.',
 '🖼️💑😊|Kiro asks Yumi to be his girlfriend. She says yes.'
 ]);
+// ---------- My third story ----------
+const URI_CHAPTERS=[
+`The Land of Masiara|In a world called Masiara, many magical races live side by side, including Elves, Dark Elves, Orcs, Goblins, Faeries, Fairies, and Dragons.|The story begins when a young princess is born in a land called Trallvysley. Unfortunately, she is born without any magic of her own. In Trallvysley, almost everyone possesses magic—a fact that fills the kingdom, including the King himself, with immense pride. Upon discovering that the newborn princess has no magic, the King is consumed by rage and intends to kill his own daughter.`,
+`A Mother's Sacrifice|Desperate to save her, her mother, Fycifa, makes a heartbreaking sacrifice. She takes the princess far away and abandons her in another kingdom called Riana. Luckily, the person who finds the abandoned child takes pity on her, adopts her, and raises her in Riana. She names the girl Uri—a simple, ordinary name.|Eight years pass, and Uri grows into a bright and beautiful young girl. She is lovingly cared for by Ms. Miro, the woman who took her in after she was abandoned. Uri also has a close friend named Kvarin, an eight-year-old boy from the same village. Kvarin possesses extraordinarily powerful magic and is destined to become a hero in the future. Despite his potential, he always stays by Uri's side, practicing swordsmanship together with her.`,
+`The Watcher in the Forest|One day, Uri goes into the forest to gather firewood on her own. As she reaches a quiet spot—a place with a strange, unusual color—a mysterious watcher appears and accuses her of causing pain to someone who had already suffered. Saying, "When everyone else forgets, you will remember," the figure touches Uri, and she loses consciousness.`,
+`The Awakening|When she wakes up, Uri realizes she can sense mana—the energy required to use magic. Her hair changes color, and she unleashes a surge of magic so overwhelming that it sends a wave of power through the trees around her, making her magic unmistakably clear.|At that very moment, Kvarin senses the intense magic from afar. Determined to protect her, he rushes to her side with his sword—only to discover that the power belongs to Uri.`,
+`The Journey Begins|Eight years later, Uri and Kvarin are sixteen years old. Together with Ms. Miro, they set out on a journey to a city called Clearona, within the kingdom of Riana.|To be continued...|This is not the end! If you all support us, we will make more episodes. Please share this story with your friends. Thank you for reading!`
+];
+const uriBook=B.length;
+B.push(['Uri of Masiara','Zachary','Fantasy adventure','','','A princess born without magic is left far from home, until her power awakens.',URI_CHAPTERS,'']);
+CATS.push(['Adventure']);
+BG.push('#24403a');
+ART.push('<circle cx="100" cy="100" r="62" fill="#c9b6ee" opacity=".35"/><path d="M15 190L45 70L75 190ZM125 190L155 60L185 190Z" fill="#16302b"/><circle cx="100" cy="112" r="16" fill="#f6e7b0"/><path d="M75 190q25-85 50 0Z" fill="#e8c4bd"/><g fill="#fff"><circle cx="100" cy="45" r="4"/><circle cx="65" cy="75" r="3"/><circle cx="140" cy="85" r="3"/></g>');
+if(typeof PICKS!=='undefined')PICKS.unshift(uriBook);
+PIC.push([
+'🌍👑👶|A princess is born with no magic. Her father, the King, is very angry.',
+'👩👧🏡|Her mother takes her away to save her. Ms. Miro cares for her.',
+'🌲👤✨|A stranger in the forest touches Uri.',
+'💫👧⚔️|Uri gets strong magic. Her friend Kvarin runs to help.',
+'🚶🏙️❤️|They travel to a new city. The story will continue.'
+]);
 // English to Khmer
 const kmButton=document.createElement('button');
 $('minus').before(kmButton);
@@ -622,6 +658,123 @@ shareButton.onclick=async()=>{
 // open the story from a shared link
 const shared=Number(new URLSearchParams(location.search).get('story'))-1;
 if(B[shared])setTimeout(()=>openBook(shared),0);
+// ---------- Chapter pictures (up to 3) ----------
+// Key is "story-chapter". Story 21, chapter 1 is "21-1".
+const IMAGES={
+  '21-1':[
+    {src:'pictures/21-1.jpg',caption:'Lin opens her little library.'},
+    {src:'pictures/21-1b.jpg',caption:'The teacup begins to talk.'}
+  ]
+};
+// A chapter may also be written as {text:'...', images:[...]}
+B.forEach((b,i)=>{
+  if(!Array.isArray(b[6]))return;
+  b[6]=b[6].map((c,n)=>{
+    if(typeof c==='string')return c;
+    if(c.images)IMAGES[`${i+1}-${n+1}`]=c.images;
+    return c.text;
+  });
+});
+
+function addImages(){
+  const list=(IMAGES[`${cur+1}-${ch+1}`]||[]).slice(0,3);
+  if(!list.length)return;
+  let box=$('page').querySelector('.pic');
+  if(!box){
+    box=document.createElement('figure');
+    box.className='pic';
+    $('page').querySelector('small').after(box);
+  }
+  // your list replaces the single picture; the easy-English caption stays
+  const easy=box.querySelector(':scope>figcaption');
+  box.replaceChildren(...list.map(({src,caption})=>{
+    const fig=document.createElement('figure'),img=new Image();
+    fig.className='shot';
+    img.loading='lazy';
+    img.alt=caption||'';
+    img.onerror=()=>{
+      const miss=document.createElement('div');
+      miss.className='missing';
+      miss.textContent='Picture not available';
+      img.replaceWith(miss);
+    };
+    img.src=src;
+    fig.append(img);
+    if(caption){
+      const text=document.createElement('small');
+      text.textContent=caption;
+      fig.append(text);
+    }
+    return fig;
+  }));
+  if(easy)box.append(easy);
+}
+
+// ---------- Page indicator and buttons ----------
+const pager=document.createElement('div');
+pager.className='pager';
+pager.innerHTML='<button>‹ Prev</button><span aria-live="polite"></span><button>Next ›</button>';
+$('page').after(pager);
+const [prevPage,pageNumber,nextPage]=pager.children;
+const pageTotal=()=>[].concat(B[cur][6]).length;
+
+const showBeforePages=show;
+show=function(){
+  showBeforePages();
+  addImages();
+  pageNumber.textContent=`Page ${ch+1} / ${pageTotal()}`;
+  prevPage.disabled=ch===0;
+  nextPage.disabled=ch>=pageTotal()-1;
+};
+
+// ---------- Page-turn animation ----------
+let turning=false;
+async function turn(dir){
+  const n=ch+dir,page=$('page');
+  if(turning||n<0||n>=pageTotal())return;
+  turning=true;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tilt=d=>({opacity:0,transform:calm?'none':`translateX(${d*40}px) rotateY(${d*22}deg)`});
+  const flat={opacity:1,transform:'none'};
+  try{
+    await page.animate([flat,tilt(-dir)],{duration:170,easing:'ease-in',fill:'forwards'}).finished;
+    if($('reader').open){ch=n;store.ch[cur]=n;show();track();save()}
+    page.getAnimations().forEach(a=>a.cancel());
+    await page.animate([tilt(dir),flat],{duration:220,easing:'ease-out'}).finished;
+  }catch(e){
+    console.warn('Page turn failed:',e);
+  }finally{
+    turning=false;
+  }
+}
+prevPage.onclick=()=>turn(-1);
+nextPage.onclick=()=>turn(1);
+
+// ---------- Swipe (does not block up/down scrolling) ----------
+let touch=null;
+$('page').addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  // ignore two fingers, buttons, and Safari's edge "back" gesture
+  const skip=e.touches.length>1||e.target.closest('button')||t.clientX<24||t.clientX>innerWidth-24;
+  touch=skip?null:{x:t.clientX,y:t.clientY,time:Date.now()};
+},{passive:true});
+$('page').addEventListener('touchend',e=>{
+  if(!touch)return;
+  const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;
+  const quick=Date.now()-touch.time<600;
+  touch=null;
+  if(quick&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&!String(getSelection()))turn(dx<0?1:-1);
+},{passive:true});
+$('page').addEventListener('touchcancel',()=>touch=null);
+
+// arrow keys use the same animation
+addEventListener('keydown',e=>{
+  if(!$('reader').open||e.target.closest('select,input')||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  e.preventDefault();
+  e.stopPropagation();
+  turn(e.key==='ArrowRight'?1:-1);
+},true);
 const h=new Date().getHours();$('hello').textContent=(h<5?'Still up? Welcome in.':h<12?'Good morning, reader.':h<18?'Good afternoon, reader.':'Good evening, reader.');
 render();
 </script>
