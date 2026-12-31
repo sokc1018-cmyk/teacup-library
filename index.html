@@ -152,7 +152,7 @@ footer p{margin:4px 0}
 <nav id="genres" aria-label="Genres"><button data-cat="All" aria-pressed="true">All</button><button data-cat="Cozy" aria-pressed="false">Cozy</button><button data-cat="Romance" aria-pressed="false">Romance</button><button data-cat="Slice of life" aria-pressed="false">Slice of life</button><button data-cat="Adventure" aria-pressed="false">Isekai/Adventure</button></nav>
 <div id="library"></div>
 <p id="empty" hidden>No stories match. Clear the search, choose All, or turn off Favorites.</p>
-<p class="about">Put the kettle on and pick something gentle. <b>21 stories</b>, all free to read. <span id="stats">
+<p class="about">Put the kettle on and pick something gentle. <b>23 stories</b>, all free to read. <span id="stats">
   <footer>
   <b>🍵 The Teacup Library</b>
   <p>Small stories for quiet moments.</p>
@@ -508,8 +508,11 @@ const URI_CHAPTERS=[
 `A Mother's Sacrifice|Desperate to save her, her mother, Fycifa, makes a heartbreaking sacrifice. She takes the princess far away and abandons her in another kingdom called Riana. Luckily, the person who finds the abandoned child takes pity on her, adopts her, and raises her in Riana. She names the girl Uri—a simple, ordinary name.|Eight years pass, and Uri grows into a bright and beautiful young girl. She is lovingly cared for by Ms. Miro, the woman who took her in after she was abandoned. Uri also has a close friend named Kvarin, an eight-year-old boy from the same village. Kvarin possesses extraordinarily powerful magic and is destined to become a hero in the future. Despite his potential, he always stays by Uri's side, practicing swordsmanship together with her.`,
 `The Watcher in the Forest|One day, Uri goes into the forest to gather firewood on her own. As she reaches a quiet spot—a place with a strange, unusual color—a mysterious watcher appears and accuses her of causing pain to someone who had already suffered. Saying, "When everyone else forgets, you will remember," the figure touches Uri, and she loses consciousness.`,
 `The Awakening|When she wakes up, Uri realizes she can sense mana—the energy required to use magic. Her hair changes color, and she unleashes a surge of magic so overwhelming that it sends a wave of power through the trees around her, making her magic unmistakably clear.|At that very moment, Kvarin senses the intense magic from afar. Determined to protect her, he rushes to her side with his sword—only to discover that the power belongs to Uri.`,
-`The Journey Begins|Eight years later, Uri and Kvarin are sixteen years old. Together with Ms. Miro, they set out on a journey to a city called Clearona, within the kingdom of Riana.|To be continued...|This is not the end! If you all support us, we will make more episodes. Please share this story with your friends. Thank you for reading!`
-];
+`The Journey Begins|Eight years later, Uri and Kvarin are sixteen years old. and then they set out on a journey to a city called Clearona, within the kingdom of Riana.|Once they arrived and explored parts of Clearona, they realized the city was far from safe. Because very few people in Riana could wield magic, many citizens were mistreated by adventurers—and worst of all, Riana held very little authority over them.`,
+`The Adventurers' Guild|After walking around the city, Uri and Kvarin headed to the Guild to register as adventurers—where ranks span from SSS all the way down to F. When they arrived, two or three adventurers tried to pick a fight with them, sneering that this place was no playground for kids.|Ignoring the provocation, they went straight to the receptionist—a demi-human—to sign up. Both Uri and Kvarin were registered as Rank E. Once signed up, they set off into the forest to hunt goblins.`,
+`The Demon in the Forest|After arriving deep in the forest, Uri and Kvarin felt a strange, heavy unease—as if something terrifying were watching them in the dark. Deciding it was too dangerous to sleep there, they agreed to pack up and leave at once.|Before they could move, a humanoid demon appeared, intending to capture Uri and Kvarin for their mana. The demon boasted that the two of them would grow strong in the future, revealing that it had come from Trallvysley—which had fallen to them—to gather strength and slaughter the strong in Riana, since Trallvysley already had plans to launch a war against Riana.`,
+`Kvarin's Stand|Even knowing the demon's strength, Kvarin stepped forward with his weapon drawn, telling ''Uri runnn''. Uri was terrified and didn't want to flee, yet Kvarin's resolve left her no choice—he pleaded with her not to let his sacrifice go to waste.|In the end, Uri gave in, her heart aching with unbearable grief.|To be continued...|This is not the end! If you all support us, we will make more episodes. Please share this story with your friends. Thank you for reading!`,
+]
 const uriBook=B.length;
 B.push(['Uri of Masiara','Zachary','Fantasy adventure','','','A princess born without magic is left far from home, until her power awakens.',URI_CHAPTERS,'']);
 CATS.push(['Adventure']);
@@ -521,8 +524,12 @@ PIC.push([
 '👩👧🏡|Her mother takes her away to save her. Ms. Miro cares for her.',
 '🌲👤✨|A stranger in the forest touches Uri.',
 '💫👧⚔️|Uri gets strong magic. Her friend Kvarin runs to help.',
-'🚶🏙️❤️|They travel to a new city. The story will continue.'
+'🚶🏙️⚠️|They travel to a new city, but it is not safe.',
+'🏰📝👺|Uri and Kvarin join the Guild. Then they go to hunt goblins.',
+'🌲🌑👿|A demon appears in the forest. It wants their magic.',
+'⚔️🏃‍♀️😢|Kvarin stays to fight. Uri is very sad, but she runs.'
 ]);
+
 // English to Khmer
 const kmButton=document.createElement('button');
 $('minus').before(kmButton);
@@ -658,14 +665,7 @@ shareButton.onclick=async()=>{
 // open the story from a shared link
 const shared=Number(new URLSearchParams(location.search).get('story'))-1;
 if(B[shared])setTimeout(()=>openBook(shared),0);
-// ---------- Chapter pictures (up to 3) ----------
-// Key is "story-chapter". Story 21, chapter 1 is "21-1".
-const IMAGES={
-  '21-1':[
-    {src:'pictures/21-1.jpg',caption:'Lin opens her little library.'},
-    {src:'pictures/21-1b.jpg',caption:'The teacup begins to talk.'}
-  ]
-};
+const IMAGES={};
 // A chapter may also be written as {text:'...', images:[...]}
 B.forEach((b,i)=>{
   if(!Array.isArray(b[6]))return;
