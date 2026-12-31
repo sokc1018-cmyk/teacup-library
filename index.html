@@ -529,8 +529,23 @@ PIC.push([
 '🌲🌑👿|A demon appears in the forest. It wants their magic.',
 '⚔️🏃‍♀️😢|Kvarin stays to fight. Uri is very sad, but she runs.'
 ]);
-
-// English to Khmer
+// ---------- Uri: chapters 9 and 10 ----------
+{
+const i=B.findIndex(b=>b[0]==='Uri of Masiara');
+if(i>=0&&B[i][6].length===8){
+  // move "To be continued" from chapter 8 to the new ending
+  B[i][6][7]=B[i][6][7].split('|To be continued')[0];
+  B[i][6].push(
+`Kvarin's Final Words|After Uri fled far enough away, Kvarin no longer had anything left to worry about—his struggle had lasted only to protect her. His final words to her were simple: that he loved Uri.|Moments later, he was killed by the demon, leaving behind the quiet belief that his mana would never be wasted in pursuing her, and the greatest wish of his heart: that Uri would one day hold magic capable of ruling the world of Masiara.`,
+`The Time to Awaken|Reaching the city, Uri tried desperately to find help, yet every door was closed to her. In the Guild, she announced she would do anything if someone would go rescue Kvarin. Hearing her plea, four adventurers stepped forward and agreed to follow her.|When they arrived at the scene, Uri was shocked to see Kvarin's lifeless body. Rushing to embrace him, she broke down in tears—only for the four adventurers who had come with her to turn their ill intent toward her.|Just as they moved to attack, a small fairy appeared and told Uri, "The time has come for you to awaken and rule this world."|To be continued...|This is not the end! If you all support us, we will make more episodes. Please share this story with your friends. Thank you for reading!`
+  );
+  PIC[i].push(
+    '💔🗡️🕊️|Kvarin says he loves Uri. Then he dies.',
+    '😭⚔️🧚|Uri asks for help. Bad people try to hurt her. A fairy appears.'
+  );
+}
+}
+// ---------- English to Khmer ----------:
 const kmButton=document.createElement('button');
 $('minus').before(kmButton);
 let lang='en',job=0;
